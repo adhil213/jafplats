@@ -1,8 +1,147 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Search, MessageCircle } from 'lucide-react'
+import { getProducts, formatPrice } from '../api/products'
+
+const WHATSAPP_NUMBER = '918921863569'
+
+const seriesList = ['All', '17 Series', '16 Series', '15 Series', '14 Series']
+
 export default function IPhone() {
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [series, setSeries] = useState('All')
+  const [sort, setSort] = useState('default')
+  const [query, setQuery] = useState('')
+
+  useEffect(() => {
+    getProducts()
+      .then(setProducts)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const list = useMemo(() => {
+    let items = products.filter(
+      (p) =>
+        (series === 'All' || p.series === series) &&
+        p.name.toLowerCase().includes(query.trim().toLowerCase())
+    )
+    if (sort === 'low') items = [...items].sort((a, b) => a.price - b.price)
+    if (sort === 'high') items = [...items].sort((a, b) => b.price - a.price)
+    return items
+  }, [products, series, sort, query])
+
+  const enquiryLink = (name) =>
+    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+      `Hi, I'm interested in the ${name}. Please share the details.`
+    )}`
+
   return (
-    <section className="px-6 py-16 sm:px-10">
-      <h1 className="text-3xl font-extrabold text-gray-900">iPhone</h1>
-      <p className="mt-2 text-sm text-gray-500">Detail page coming soon.</p>
+    <section className="mx-auto max-w-6xl px-5 pb-16 pt-8 sm:px-10">
+      {/* Heading */}
+      <p className="text-xs font-semibold text-purple-600">iPhone</p>
+      <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+        All iPhones <span className="text-purple-600">({list.length})</span>
+      </h1>
+      <p className="mt-1 text-sm text-gray-600">
+        Genuine Apple iPhones at transparent prices. Enquire on WhatsApp for today's best offer.
+      </p>
+
+      {/* Filters */}
+      <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap gap-2">
+          {seriesList.map((s) => (
+            <button
+              key={s}
+              onClick={() => setSeries(s)}
+              className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+                series === s
+                  ? 'border-purple-600 bg-purple-600 text-white shadow-md shadow-purple-200'
+                  : 'border-gray-200 bg-white text-gray-800 hover:border-purple-300'
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex gap-3">
+          <div className="flex flex-1 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 lg:w-60 lg:flex-none">
+            <Search className="h-4 w-4 text-gray-500" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search iPhone"
+              className="w-full bg-transparent text-sm outline-none placeholder:text-gray-400"
+            />
+          </div>
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-800 outline-none focus:border-purple-400"
+          >
+            <option value="default">Sort: Featured</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Grid */}
+      {loading ? (
+        <p className="mt-10 text-sm text-gray-500">Loading iPhones...</p>
+      ) : error ? (
+        <p className="mt-10 text-sm text-red-500">{error}. Make sure the JSON server is running.</p>
+      ) : list.length === 0 ? (
+        <div className="mt-16 text-center">
+          <p className="text-lg font-semibold text-gray-900">No iPhones found</p>
+          <p className="mt-1 text-sm text-gray-600">Try another series or clear your search.</p>
+          <button
+            onClick={() => {
+              setSeries('All')
+              setQuery('')
+            }}
+            className="mt-4 rounded-full bg-purple-600 px-5 py-2 text-sm font-semibold text-white hover:bg-purple-700"
+          >
+            Show all iPhones
+          </button>
+        </div>
+      ) : (
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {list.map((p) => (
+            <div
+              key={p.id}
+              className="flex flex-col rounded-2xl border border-gray-100 bg-white p-3 shadow-sm transition hover:shadow-md"
+            >
+              {/* PRODUCT IMAGE PLACEHOLDER */}
+              <div className="relative h-44 w-full overflow-hidden rounded-xl bg-gray-200 sm:h-52">
+                {p.image && <img src={p.image} alt={p.name} className="h-full w-full object-contain" />}
+                {p.tag && (
+                  <span className="absolute left-2 top-2 rounded-full bg-purple-100 px-3 py-0.5 text-xs font-semibold text-purple-700">
+                    {p.tag}
+                  </span>
+                )}
+              </div>
+
+              <h3 className="mt-3 text-sm font-bold text-gray-900">{p.name}</h3>
+              <p className="text-xs text-gray-500">
+                From <span className="font-semibold text-gray-800">{formatPrice(p.price)}</span>
+              </p>
+
+              <a
+                href={enquiryLink(p.name)}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 flex items-center justify-center gap-2 rounded-full bg-purple-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-purple-200 transition hover:bg-purple-700"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Enquire Now
+              </a>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

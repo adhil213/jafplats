@@ -1,0 +1,26 @@
+{
+  "products": [
+    { "id": 1, "slug": "iphone-17-pro-max", "name": "iPhone 17 Pro Max", "series": "17 Series", "price": 159900, "tag": "New", "image": "" },
+    { "id": 2, "slug": "iphone-17-pro", "name": "iPhone 17 Pro", "series": "17 Series", "price": 149900, "tag": "New", "image": "" },
+    { "id": 3, "slug": "iphone-air", "name": "iPhone Air", "series": "17 Series", "price": 119900, "tag": "New", "image": "" },
+    { "id": 4, "slug": "iphone-17", "name": "iPhone 17", "series": "17 Series", "price": 79900, "tag": "New", "image": "" },
+    { "id": 5, "slug": "iphone-16-pro-max", "name": "iPhone 16 Pro Max", "series": "16 Series", "price": 144900, "image": "" },
+    { "id": 6, "slug": "iphone-16-pro", "name": "iPhone 16 Pro", "series": "16 Series", "price": 129900, "image": "" },
+    { "id": 7, "slug": "iphone-16-plus", "name": "iPhone 16 Plus", "series": "16 Series", "price": 79900, "image": "" },
+    { "id": 8, "slug": "iphone-16", "name": "iPhone 16", "series": "16 Series", "price": 69900, "image": "" },
+    { "id": 9, "slug": "iphone-15-pro-max", "name": "iPhone 15 Pro Max", "series": "15 Series", "price": 119900, "image": "" },
+    { "id": 10, "slug": "iphone-15-pro", "name": "iPhone 15 Pro", "series": "15 Series", "price": 109900, "image": "" },
+    { "id": 11, "slug": "iphone-15-plus", "name": "iPhone 15 Plus", "series": "15 Series", "price": 69900, "image": "" },
+    { "id": 12, "slug": "iphone-15", "name": "iPhone 15", "series": "15 Series", "price": 59900, "image": "" },
+    { "id": 13, "slug": "iphone-14", "name": "iPhone 14", "series": "14 Series", "price": 52900, "image": "" },
+    { "id": 14, "slug": "iphone-13", "name": "iPhone 13", "series": "14 Series", "price": 44900, "image": "" }
+  ],
+  "categories": [
+    { "id": 1, "name": "iPhones" },
+    { "id": 2, "name": "iPads" },
+    { "id": 3, "name": "MacBooks" },
+    { "id": 4, "name": "Apple Watch" },
+    { "id": 5, "name": "AirPods" },
+    { "id": 6, "name": "Accessories" }
+  ]
+}

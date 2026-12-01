@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm run server\" \"vite\"",
+    "dev:client": "vite",
+    "server": "json-server db.json --port 3001",
+    "dev:all": "npm run dev",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"
@@ -20,6 +23,8 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "json-server": "^1.0.0-beta.15",
     "oxlint": "^1.94.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.0"

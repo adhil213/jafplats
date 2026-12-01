@@ -5,8 +5,8 @@ import IPhone from './pages/IPhone'
 
 function App() {
   return (
-    <div className="min-h-screen bg-gray-100 p-4 sm:p-8">
-      <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-purple-100 shadow-xl">
+    <div className="min-h-screen bg-gradient-to-br from-white via-white to-purple-100">
+      <div className="mx-auto w-full max-w-7xl">
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
