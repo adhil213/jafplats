@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Search, MessageCircle } from 'lucide-react'
 import { getProducts, formatPrice } from '../api/products'
 
@@ -32,9 +33,15 @@ export default function IPhone() {
     return items
   }, [products, series, sort, query])
 
-  const enquiryLink = (name) =>
+  const enquiryLink = (p) =>
     `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-      `Hi, I'm interested in the ${name}. Please share the details.`
+      `Hi JAF Planet, I'm interested in this phone:\n` +
+        `${p.name} - ${p.storage}, ${p.color}\n` +
+        `Condition: ${p.condition} (Battery ${p.batteryHealth}%)\n` +
+        `Price: ${formatPrice(p.price)}\n` +
+        `Code: ${p.code}\n` +
+        `${window.location.origin}/iphone/${p.code}\n` +
+        `Please share more details.`
     )}`
 
   return (
@@ -111,26 +118,36 @@ export default function IPhone() {
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {list.map((p) => (
             <div
-              key={p.id}
+              key={p.code}
               className="flex flex-col rounded-2xl border border-gray-100 bg-white p-3 shadow-sm transition hover:shadow-md"
             >
-              {/* PRODUCT IMAGE PLACEHOLDER */}
-              <div className="relative h-44 w-full overflow-hidden rounded-xl bg-gray-200 sm:h-52">
-                {p.image && <img src={p.image} alt={p.name} className="h-full w-full object-contain" />}
-                {p.tag && (
-                  <span className="absolute left-2 top-2 rounded-full bg-purple-100 px-3 py-0.5 text-xs font-semibold text-purple-700">
-                    {p.tag}
+              <Link to={`/iphone/${p.code}`} className="block">
+                {/* PRODUCT IMAGE PLACEHOLDER */}
+                <div className="relative h-44 w-full overflow-hidden rounded-xl bg-gray-200 sm:h-52">
+                  {p.image && <img src={p.image} alt={p.name} className="h-full w-full object-contain" />}
+                  {p.tag && (
+                    <span className="absolute left-2 top-2 rounded-full bg-purple-100 px-3 py-0.5 text-xs font-semibold text-purple-700">
+                      {p.tag}
+                    </span>
+                  )}
+                  <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-gray-700">
+                    {p.code}
                   </span>
-                )}
-              </div>
+                </div>
+              </Link>
 
-              <h3 className="mt-3 text-sm font-bold text-gray-900">{p.name}</h3>
+              <Link to={`/iphone/${p.code}`} className="mt-3 block">
+                <h3 className="text-sm font-bold text-gray-900 hover:text-purple-600">{p.name}</h3>
+              </Link>
+              <p className="text-xs text-gray-500">
+                {p.storage} · {p.condition}
+              </p>
               <p className="text-xs text-gray-500">
                 From <span className="font-semibold text-gray-800">{formatPrice(p.price)}</span>
               </p>
 
               <a
-                href={enquiryLink(p.name)}
+                href={enquiryLink(p)}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-3 flex items-center justify-center gap-2 rounded-full bg-purple-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-purple-200 transition hover:bg-purple-700"

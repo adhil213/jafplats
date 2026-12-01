@@ -138,17 +138,21 @@ export default function Home() {
             </p>
           )}
           {products.slice(0, 5).map((p) => (
-            <div
-              key={p.id}
+            <Link
+              key={p.code}
+              to={`/iphone/${p.code}`}
               className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm transition hover:shadow-md"
             >
               {/* PRODUCT IMAGE PLACEHOLDER */}
               <div className="h-36 w-full rounded-xl bg-gray-200" />
               <h3 className="mt-3 text-sm font-bold text-gray-900">{p.name}</h3>
               <p className="text-xs text-gray-500">
+                {p.storage} · {p.condition}
+              </p>
+              <p className="text-xs text-gray-500">
                 From <span className="font-semibold text-gray-800">{formatPrice(p.price)}</span>
               </p>
-            </div>
+            </Link>
           ))}
         </div>
       </section>

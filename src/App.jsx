@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import IPhone from './pages/IPhone'
+import ProductDetail from './pages/ProductDetail'
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/iphone" element={<IPhone />} />
+          <Route path="/iphone/:code" element={<ProductDetail />} />
         </Routes>
       </div>
     </div>
