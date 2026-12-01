@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { getProductByCode, formatPrice } from '../api/products'
 
-const WHATSAPP_NUMBER = '918921863569'
+const WHATSAPP_NUMBER = '917025211871'
 
 export default function ProductDetail() {
   const { code } = useParams()

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Search, MessageCircle } from 'lucide-react'
 import { getProducts, formatPrice } from '../api/products'
 
-const WHATSAPP_NUMBER = '918921863569'
+const WHATSAPP_NUMBER = '917025211871'
 
 const seriesList = ['All', '17 Series', '16 Series', '15 Series', '14 Series']
 
