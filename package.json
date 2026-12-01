@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm run server\" \"vite\"",
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm run server\" \"wait-on http-get://localhost:3001/products && vite\"",
     "dev:client": "vite",
     "server": "json-server db.json --port 3001",
     "dev:all": "npm run dev",
@@ -27,6 +27,7 @@
     "json-server": "^1.0.0-beta.15",
     "oxlint": "^1.94.0",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "wait-on": "^9.5.1"
   }
 }
