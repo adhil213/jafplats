@@ -9,7 +9,7 @@ import {
   BatteryFull,
   Smartphone,
 } from 'lucide-react'
-import { getProductByCode, formatPrice } from '../api/products'
+import { getProductByCode, getCachedProductByCode, formatPrice } from '../api/products'
 
 const WHATSAPP_NUMBER = '917025211871'
 
@@ -19,15 +19,20 @@ export default function ProductDetail() {
 }
 
 function ProductDetailView({ code }) {
-  const [product, setProduct] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [product, setProduct] = useState(() => getCachedProductByCode(code))
+  const [loading, setLoading] = useState(() => getCachedProductByCode(code) == null)
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (getCachedProductByCode(code)) return
+    let active = true
     getProductByCode(code)
-      .then(setProduct)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+      .then((data) => active && setProduct(data))
+      .catch((err) => active && setError(err.message))
+      .finally(() => active && setLoading(false))
+    return () => {
+      active = false
+    }
   }, [code])
 
   const detailUrl = `${window.location.origin}/iphone/${code}`
@@ -75,6 +80,7 @@ function ProductDetailView({ code }) {
               <img
                 src={product.image || product.images[0]}
                 alt={product.name}
+                decoding="async"
                 className="h-full w-full object-contain p-6"
               />
             ) : (

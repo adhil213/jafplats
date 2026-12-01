@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Search, MessageCircle, Menu, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
-const logo = '/446740992_992240485822397_6498087097502250918_n.jpg'
+const logo = '/logo.webp'
 
 const navLinks = [
   { label: 'Home', to: '/' },
@@ -26,6 +26,9 @@ export default function Navbar() {
           <img
             src={logo}
             alt="JAF Planet - Switch on Happiness"
+            width={56}
+            height={56}
+            decoding="async"
             className="h-12 w-12 rounded-full object-cover sm:h-14 sm:w-14"
           />
         </NavLink>

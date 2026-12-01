@@ -1,25 +1,30 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Search, MessageCircle } from 'lucide-react'
-import { getProducts, formatPrice } from '../api/products'
+import { getProducts, getCachedProducts, formatPrice } from '../api/products'
 
 const WHATSAPP_NUMBER = '917025211871'
 
 const seriesList = ['All', '17 Series', '16 Series', '15 Series', '14 Series']
 
 export default function IPhone() {
-  const [products, setProducts] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [products, setProducts] = useState(() => getCachedProducts() ?? [])
+  const [loading, setLoading] = useState(() => getCachedProducts() == null)
   const [error, setError] = useState('')
   const [series, setSeries] = useState('All')
   const [sort, setSort] = useState('default')
   const [query, setQuery] = useState('')
 
   useEffect(() => {
+    if (getCachedProducts()) return
+    let active = true
     getProducts()
-      .then(setProducts)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+      .then((data) => active && setProducts(data))
+      .catch((err) => active && setError(err.message))
+      .finally(() => active && setLoading(false))
+    return () => {
+      active = false
+    }
   }, [])
 
   const list = useMemo(() => {
@@ -124,7 +129,15 @@ export default function IPhone() {
               <Link to={`/iphone/${p.code}`} className="block">
                 {/* PRODUCT IMAGE PLACEHOLDER */}
                 <div className="relative h-40 w-full overflow-hidden rounded-xl bg-gray-200 sm:h-52">
-                  {p.image && <img src={p.image} alt={p.name} className="h-full w-full object-contain" />}
+                  {p.image && (
+                    <img
+                      src={p.image}
+                      alt={p.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-contain"
+                    />
+                  )}
                   {p.tag && (
                     <span className="absolute left-2 top-2 rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-semibold text-purple-700 sm:px-3 sm:text-xs">
                       {p.tag}

@@ -12,7 +12,7 @@ import {
   Handshake,
   MapPin,
 } from 'lucide-react'
-import { getProducts, formatPrice } from '../api/products'
+import { getProducts, getCachedProducts, formatPrice } from '../api/products'
 
 const specs = [
   { icon: Cpu, label: 'A19 Pro Chip' },
@@ -33,15 +33,20 @@ const features = [
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState('iPhones')
   const [activeSlide, setActiveSlide] = useState(0)
-  const [products, setProducts] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [products, setProducts] = useState(() => getCachedProducts() ?? [])
+  const [loading, setLoading] = useState(() => getCachedProducts() == null)
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (getCachedProducts()) return
+    let active = true
     getProducts()
-      .then(setProducts)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+      .then((data) => active && setProducts(data))
+      .catch((err) => active && setError(err.message))
+      .finally(() => active && setLoading(false))
+    return () => {
+      active = false
+    }
   }, [])
 
   return (
