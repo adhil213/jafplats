@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 
+const Admin = lazy(() => import('./pages/Admin'))
 const Catalogue = lazy(() => import('./pages/Catalogue'))
 const ProductDetail = lazy(() => import('./pages/ProductDetail'))
 
@@ -30,6 +31,7 @@ function App() {
             <Route path="/samsung" element={<Catalogue routeBrand="samsung" />} />
             <Route path="/oneplus" element={<Catalogue routeBrand="oneplus" />} />
             <Route path="/product/:id" element={<ProductDetail />} />
+            <Route path="/admin" element={<Admin />} />
           </Routes>
         </Suspense>
       </div>

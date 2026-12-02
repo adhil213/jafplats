@@ -10,6 +10,7 @@ const navLinks = [
   { label: 'iPhone', to: '/iphone' },
   { label: 'Samsung', to: '/samsung' },
   { label: 'OnePlus', to: '/oneplus' },
+  { label: 'Admin', to: '/admin' },
 ]
 
 export default function Navbar() {

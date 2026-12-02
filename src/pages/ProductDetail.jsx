@@ -126,13 +126,7 @@ function ProductDetailView({ id }) {
             </div>
 
             <div>
-              {product.code && (
-                <span className="inline-block rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
-                  Code: {product.code}
-                </span>
-              )}
-
-              <h1 className="mt-3 text-3xl font-extrabold text-gray-900 sm:text-4xl">
+              <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
                 {product.model}
               </h1>
               <p className="mt-1 text-sm text-gray-500">{product.name}</p>

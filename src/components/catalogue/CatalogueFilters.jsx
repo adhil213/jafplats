@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
-import { BRAND_OPTIONS, CONDITION_OPTIONS } from '../../lib/filters'
+import { BRAND_OPTIONS, CONDITION_OPTIONS, brandSlug } from '../../lib/filters'
 
 function Pill({ active, children, onClick }) {
   return (
@@ -39,9 +39,10 @@ export default function CatalogueFilters({
   const [minPrice, setMinPrice] = useState(filters.minPrice)
   const [maxPrice, setMaxPrice] = useState(filters.maxPrice)
 
-  const brands = BRAND_OPTIONS.filter(
-    (option) => !facets?.brands?.length || facets.brands.includes(option.name)
-  )
+  const brandNames = facets?.brands?.length
+    ? facets.brands
+    : BRAND_OPTIONS.map((option) => option.name)
+  const brands = [...new Map(brandNames.map((name) => [brandSlug(name), { name, slug: brandSlug(name) }])).values()]
   const storages = facets?.storages ?? []
   const colours = facets?.colours ?? []
   const branches = facets?.branches ?? []

@@ -28,7 +28,6 @@ export function buildEnquiryHref(item, branch = null) {
     `Condition: ${item.condition}${item.deviceCondition ? ` (${item.deviceCondition})` : ''}`,
     item.batteryHealth != null ? `Battery health: ${item.batteryHealth}%` : null,
     `Price: ${formatPrice(item.pricePaise)}`,
-    item.code ? `Code: ${item.code}` : 'Code: N/A',
     branch?.branch ? `Branch: ${branch.branch}` : null,
     `Detail page: ${detailUrl}`,
     'Please share availability and the final price.',

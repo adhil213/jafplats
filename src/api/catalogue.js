@@ -1,7 +1,7 @@
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim()
 const API_BASE = (configuredApiBase || '/api').replace(/\/+$/, '')
 
-function apiUrl(path) {
+export function apiUrl(path) {
   return `${API_BASE}${path}`
 }
 

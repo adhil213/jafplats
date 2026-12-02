@@ -4,6 +4,14 @@ export const BRAND_OPTIONS = [
   { slug: 'oneplus', name: 'OnePlus' },
 ]
 
+export function brandSlug(name) {
+  return String(name ?? '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
 export const CONDITION_OPTIONS = [
   { value: 'new', label: 'Brand new' },
   { value: 'used', label: 'Pre-owned' },
@@ -32,8 +40,8 @@ function money(value) {
 }
 
 export function readFilters(searchParams, { routeBrand = null } = {}) {
-  const rawBrand = (searchParams.get('brand') || '').toLowerCase()
-  const brand = BRAND_OPTIONS.some((option) => option.slug === rawBrand) ? rawBrand : ''
+  const rawBrand = (searchParams.get('brand') || '').trim().toLowerCase()
+  const brand = /^[a-z0-9-]{1,40}$/.test(rawBrand) ? rawBrand : ''
   const rawCondition = (searchParams.get('condition') || '').toLowerCase()
   const condition = CONDITION_VALUES.includes(rawCondition) ? rawCondition : ''
   const rawSort = (searchParams.get('sort') || '').toLowerCase()
