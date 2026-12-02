@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "concurrently -k -n api,web -c magenta,cyan \"npm run server\" \"wait-on http-get://localhost:3001/products && vite\"",
     "dev:client": "vite",
-    "server": "json-server db.json --port 3001",
+    "server": "npm --prefix ../server start",
     "dev:all": "npm run dev",
     "build": "vite build",
     "lint": "oxlint",
+    "test": "npm --prefix ../server test",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -24,7 +25,6 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "concurrently": "^10.0.7",
-    "json-server": "^1.0.0-beta.15",
     "oxlint": "^1.94.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.0",

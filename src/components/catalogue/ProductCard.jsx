@@ -1,0 +1,74 @@
+import { Link } from 'react-router-dom'
+import { ArrowRight, BatteryFull, Smartphone } from 'lucide-react'
+import { formatPrice } from '../../api/catalogue'
+import BranchAvailability from './BranchAvailability'
+
+export default function ProductCard({ item }) {
+  const isUsed = item.listingType === 'used'
+  const availability = item.availability ?? []
+  const distinctPrices = new Set(availability.map((entry) => entry.pricePaise))
+  const showFrom = distinctPrices.size > 1
+
+  return (
+    <Link
+      to={`/product/${item.productId}`}
+      aria-label={`View ${item.brand} ${item.model} details`}
+      className="flex h-full flex-col rounded-2xl border border-gray-100 bg-white p-3 shadow-sm transition hover:shadow-md"
+    >
+      <div className="relative h-36 w-full overflow-hidden rounded-xl bg-gray-100 sm:h-44">
+        {item.image ? (
+          <img
+            src={item.image}
+            alt={`${item.brand} ${item.model}`}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-contain"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-gray-300">
+            <Smartphone className="h-12 w-12" strokeWidth={1} />
+          </div>
+        )}
+        <span
+          className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+            isUsed ? 'bg-amber-100 text-amber-700' : 'bg-purple-100 text-purple-700'
+          }`}
+        >
+          {isUsed ? 'Used' : 'New'}
+        </span>
+      </div>
+
+      <div className="mt-3 flex flex-1 flex-col">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-purple-600">
+          {item.brand}
+        </p>
+        <h3 className="text-sm font-bold text-gray-900">{item.model}</h3>
+        <p className="text-xs text-gray-500">
+          {[item.storage, item.colour].filter(Boolean).join(' · ')}
+        </p>
+
+        {isUsed && item.deviceCondition && (
+          <p className="text-xs text-gray-500">{item.deviceCondition}</p>
+        )}
+        {isUsed && item.batteryHealth != null && (
+          <p className="mt-1 inline-flex items-center gap-1 text-xs text-gray-600">
+            <BatteryFull className="h-3.5 w-3.5 text-purple-600" />
+            Battery {item.batteryHealth}%
+          </p>
+        )}
+
+        <p className="mt-2 text-sm font-bold text-gray-900">
+          {showFrom ? 'From ' : ''}
+          {formatPrice(item.pricePaise)}
+        </p>
+
+        <BranchAvailability availability={availability} />
+
+        <span className="mt-3 inline-flex items-center justify-center gap-2 rounded-full border border-purple-200 px-3 py-2 text-xs font-semibold text-purple-700 transition hover:bg-purple-50">
+          View Details
+          <ArrowRight className="h-3.5 w-3.5" />
+        </span>
+      </div>
+    </Link>
+  )
+}

@@ -1,0 +1,40 @@
+const API_BASE = '/api'
+
+const priceFormatter = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
+
+function buildQuery(params) {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') {
+      search.set(key, String(value))
+    }
+  }
+  const query = search.toString()
+  return query ? `?${query}` : ''
+}
+
+export async function getCatalogue(params = {}) {
+  const res = await fetch(`${API_BASE}/products${buildQuery(params)}`)
+  if (!res.ok) throw new Error('Failed to load products')
+  const data = await res.json()
+  if (!data || !Array.isArray(data.items)) {
+    throw new Error('Catalogue API returned an unexpected response')
+  }
+  return data
+}
+
+export async function getProductDetail(id) {
+  const res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`)
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error('Failed to load product')
+  return res.json()
+}
+
+export function formatPrice(paise) {
+  if (paise == null) return ''
+  return priceFormatter.format(paise / 100)
+}

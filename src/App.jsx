@@ -3,7 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 
-const IPhone = lazy(() => import('./pages/IPhone'))
+const Catalogue = lazy(() => import('./pages/Catalogue'))
 const ProductDetail = lazy(() => import('./pages/ProductDetail'))
 
 function ScrollToTop() {
@@ -14,23 +14,7 @@ function ScrollToTop() {
   return null
 }
 
-function usePrefetchRoutes() {
-  useEffect(() => {
-    const load = () => {
-      import('./pages/IPhone')
-      import('./pages/ProductDetail')
-    }
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(load, { timeout: 2000 })
-      return () => window.cancelIdleCallback(id)
-    }
-    const timer = setTimeout(load, 1500)
-    return () => clearTimeout(timer)
-  }, [])
-}
-
 function App() {
-  usePrefetchRoutes()
   return (
     <div className="min-h-screen bg-gradient-to-br from-white via-white to-purple-100">
       <div className="mx-auto w-full max-w-7xl">
@@ -41,8 +25,11 @@ function App() {
         >
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/iphone" element={<IPhone />} />
-            <Route path="/iphone/:code" element={<ProductDetail />} />
+            <Route path="/products" element={<Catalogue />} />
+            <Route path="/iphone" element={<Catalogue routeBrand="apple" />} />
+            <Route path="/samsung" element={<Catalogue routeBrand="samsung" />} />
+            <Route path="/oneplus" element={<Catalogue routeBrand="oneplus" />} />
+            <Route path="/product/:id" element={<ProductDetail />} />
           </Routes>
         </Suspense>
       </div>

@@ -2,161 +2,261 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
-  MessageCircle,
+  BatteryFull,
   HardDrive,
+  MessageCircle,
   Palette,
   ShieldCheck,
-  BatteryFull,
   Smartphone,
 } from 'lucide-react'
-import { getProductByCode, getCachedProductByCode, formatPrice } from '../api/products'
-
-const WHATSAPP_NUMBER = '917025211871'
+import { formatPrice, getProductDetail } from '../api/catalogue'
+import { buildEnquiryHref, pickEnquiryBranch } from '../lib/whatsapp'
+import { useSeo } from '../lib/useSeo'
+import BranchAvailability from '../components/catalogue/BranchAvailability'
 
 export default function ProductDetail() {
-  const { code } = useParams()
-  return <ProductDetailView key={code} code={code} />
+  const { id } = useParams()
+  return <ProductDetailView key={id} id={id} />
 }
 
-function ProductDetailView({ code }) {
-  const [product, setProduct] = useState(() => getCachedProductByCode(code))
-  const [loading, setLoading] = useState(() => getCachedProductByCode(code) == null)
+function ProductDetailView({ id }) {
+  const [detail, setDetail] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (getCachedProductByCode(code)) return
     let active = true
-    getProductByCode(code)
-      .then((data) => active && setProduct(data))
-      .catch((err) => active && setError(err.message))
-      .finally(() => active && setLoading(false))
+
+    getProductDetail(id)
+      .then((result) => {
+        if (!active) return
+        if (result) setDetail(result)
+        else setNotFound(true)
+      })
+      .catch((err) => {
+        if (active) setError(err.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
     return () => {
       active = false
     }
-  }, [code])
+  }, [id])
 
-  const detailUrl = `${window.location.origin}/iphone/${code}`
+  const product = detail?.product
+  const listings = detail?.listings ?? []
+  const prices = listings.map((listing) => listing.pricePaise).filter(Number.isFinite)
+  const lowestPrice = prices.length ? Math.min(...prices) : null
+  const image = product?.images?.[0] || listings.find((listing) => listing.image)?.image
+  const allAvailability = listings.flatMap((listing) => listing.availability ?? [])
+  const topEnquiryBranch = pickEnquiryBranch(allAvailability)
+  const topEnquiryListing =
+    listings.find((listing) =>
+      (listing.availability ?? []).some((entry) => entry === topEnquiryBranch)
+    ) ?? listings[0]
 
-  const enquiryLink = (p) =>
-    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-      `Hi JAF Planet, I'm interested in this phone:\n` +
-        `${p.name} - ${p.storage}, ${p.color}\n` +
-        `Condition: ${p.condition} (Battery ${p.batteryHealth}%)\n` +
-        `Price: ${formatPrice(p.price)}\n` +
-        `Code: ${p.code}\n` +
-        `${detailUrl}\n` +
-        `Please share more details.`
-    )}`
+  useSeo({
+    title: product ? `${product.name} | JAF Planet` : 'Product | JAF Planet',
+    description:
+      product?.description ||
+      (product
+        ? `View ${product.name} availability and pricing at JAF Planet branches.`
+        : 'View product details and branch availability at JAF Planet.'),
+    canonicalPath: window.location.pathname,
+  })
 
   return (
     <section className="mx-auto max-w-6xl px-5 pb-16 pt-8 sm:px-10">
       <Link
-        to="/iphone"
+        to="/products"
         className="inline-flex items-center gap-1 text-sm font-semibold text-purple-600 hover:underline"
       >
-        <ArrowLeft className="h-4 w-4" /> Back to iPhones
+        <ArrowLeft className="h-4 w-4" /> Back to products
       </Link>
 
       {loading ? (
         <p className="mt-10 text-sm text-gray-500">Loading product...</p>
       ) : error ? (
         <div className="mt-10 rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
-          <p className="text-lg font-semibold text-gray-900">{error}</p>
-          <p className="mt-1 text-sm text-gray-600">
-            This phone may have been removed or the code is incorrect.
-          </p>
+          <p className="text-lg font-semibold text-gray-900">Could not load product</p>
+          <p className="mt-1 text-sm text-gray-600">Please try again in a moment.</p>
           <Link
-            to="/iphone"
+            to="/products"
             className="mt-4 inline-block rounded-full bg-purple-600 px-5 py-2 text-sm font-semibold text-white hover:bg-purple-700"
           >
-            View all iPhones
+            View all products
+          </Link>
+        </div>
+      ) : notFound ? (
+        <div className="mt-10 rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
+          <p className="text-lg font-semibold text-gray-900">Product not found</p>
+          <p className="mt-1 text-sm text-gray-600">
+            This product may have been removed or the link is incorrect.
+          </p>
+          <Link
+            to="/products"
+            className="mt-4 inline-block rounded-full bg-purple-600 px-5 py-2 text-sm font-semibold text-white hover:bg-purple-700"
+          >
+            View all products
           </Link>
         </div>
       ) : product ? (
-        <div className="mt-6 grid gap-8 md:grid-cols-2">
-          {/* IMAGE */}
-          <div className="relative flex h-72 items-center justify-center overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm sm:h-96">
-            {product.image || product.images?.[0] ? (
-              <img
-                src={product.image || product.images[0]}
-                alt={product.name}
-                decoding="async"
-                className="h-full w-full object-contain p-6"
-              />
-            ) : (
-              <div className="flex flex-col items-center gap-2 text-gray-300">
-                <Smartphone className="h-16 w-16" strokeWidth={1} />
-                <span className="text-xs text-gray-400">Image coming soon</span>
-              </div>
-            )}
-            {product.tag && (
+        <>
+          <div className="mt-6 grid gap-8 md:grid-cols-2">
+            <div className="relative flex h-72 items-center justify-center overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm sm:h-96">
+              {image ? (
+                <img
+                  src={image}
+                  alt={product.name}
+                  decoding="async"
+                  className="h-full w-full object-contain p-6"
+                />
+              ) : (
+                <div className="flex flex-col items-center gap-2 text-gray-300">
+                  <Smartphone className="h-16 w-16" strokeWidth={1} />
+                  <span className="text-xs text-gray-400">No image available</span>
+                </div>
+              )}
               <span className="absolute left-4 top-4 rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-700">
-                {product.tag}
+                {product.brand}
               </span>
-            )}
+            </div>
+
+            <div>
+              {product.code && (
+                <span className="inline-block rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
+                  Code: {product.code}
+                </span>
+              )}
+
+              <h1 className="mt-3 text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                {product.model}
+              </h1>
+              <p className="mt-1 text-sm text-gray-500">{product.name}</p>
+
+              <p className="mt-3 text-2xl font-bold text-purple-600">
+                {lowestPrice != null ? `${prices.length > 1 ? 'From ' : ''}${formatPrice(lowestPrice)}` : 'Price on request'}
+              </p>
+
+              {product.description && (
+                <p className="mt-5 text-sm leading-relaxed text-gray-600">{product.description}</p>
+              )}
+
+              <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  Available options
+                </p>
+                <p className="mt-1 text-sm text-gray-700">
+                  {listings.length
+                    ? `${listings.length} configuration${listings.length > 1 ? 's' : ''} available`
+                    : 'Currently unavailable'}
+                </p>
+                {topEnquiryListing && topEnquiryBranch && (
+                  <a
+                    href={buildEnquiryHref(topEnquiryListing, topEnquiryBranch)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-purple-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-purple-700"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Enquire on WhatsApp
+                  </a>
+                )}
+              </div>
+            </div>
           </div>
 
-          {/* DETAILS */}
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-700">
-                Code: {product.code}
-              </span>
-              <span className="text-xs font-medium text-gray-500">{product.series}</span>
-            </div>
-
-            <h1 className="mt-3 text-3xl font-extrabold text-gray-900 sm:text-4xl">{product.name}</h1>
-            <p className="mt-2 text-2xl font-bold text-purple-600">{formatPrice(product.price)}</p>
-
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <div className="flex items-center gap-2 rounded-xl border border-gray-100 bg-white p-3">
-                <HardDrive className="h-5 w-5 shrink-0 text-purple-600" />
-                <div>
-                  <p className="text-xs text-gray-500">Storage</p>
-                  <p className="text-sm font-semibold text-gray-900">{product.storage}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 rounded-xl border border-gray-100 bg-white p-3">
-                <Palette className="h-5 w-5 shrink-0 text-purple-600" />
-                <div>
-                  <p className="text-xs text-gray-500">Color</p>
-                  <p className="text-sm font-semibold text-gray-900">{product.color}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 rounded-xl border border-gray-100 bg-white p-3">
-                <ShieldCheck className="h-5 w-5 shrink-0 text-purple-600" />
-                <div>
-                  <p className="text-xs text-gray-500">Condition</p>
-                  <p className="text-sm font-semibold text-gray-900">{product.condition}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 rounded-xl border border-gray-100 bg-white p-3">
-                <BatteryFull className="h-5 w-5 shrink-0 text-purple-600" />
-                <div>
-                  <p className="text-xs text-gray-500">Battery Health</p>
-                  <p className="text-sm font-semibold text-gray-900">{product.batteryHealth}%</p>
-                </div>
-              </div>
-            </div>
-
-            {product.description && (
-              <p className="mt-5 text-sm leading-relaxed text-gray-600">{product.description}</p>
-            )}
-
-            <a
-              href={enquiryLink(product)}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-purple-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-purple-200 transition hover:bg-purple-700"
-            >
-              <MessageCircle className="h-4 w-4" />
-              Enquire on WhatsApp
-            </a>
-            <p className="mt-3 text-center text-xs text-gray-400">
-              The link to this page is included in your WhatsApp message.
+          <div className="mt-10">
+            <h2 className="text-xl font-extrabold text-gray-900">Choose an option</h2>
+            <p className="mt-1 text-sm text-gray-600">
+              Prices and availability are shown per configuration and branch.
             </p>
+
+            {listings.length === 0 ? (
+              <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-6 text-sm text-gray-600 shadow-sm">
+                This product is not currently available at any active branch.
+              </div>
+            ) : (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {listings.map((listing) => {
+                  const enquiryBranch = pickEnquiryBranch(listing.availability)
+
+                  return (
+                    <div
+                      key={listing.id}
+                      className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
+                    >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <span
+                          className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            listing.listingType === 'used'
+                              ? 'bg-amber-100 text-amber-700'
+                              : 'bg-purple-100 text-purple-700'
+                          }`}
+                        >
+                          {listing.condition}
+                        </span>
+                        <p className="mt-2 text-sm font-bold text-gray-900">
+                          {[listing.storage, listing.colour].filter(Boolean).join(' · ')}
+                        </p>
+                        {listing.listingType === 'used' && listing.deviceCondition && (
+                          <p className="text-xs text-gray-500">{listing.deviceCondition}</p>
+                        )}
+                      </div>
+                      <p className="shrink-0 text-sm font-bold text-gray-900">
+                        {formatPrice(listing.pricePaise)}
+                      </p>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-3 text-xs text-gray-600">
+                      {listing.storage && (
+                        <span className="inline-flex items-center gap-1">
+                          <HardDrive className="h-3.5 w-3.5 text-purple-600" />
+                          {listing.storage}
+                        </span>
+                      )}
+                      {listing.colour && (
+                        <span className="inline-flex items-center gap-1">
+                          <Palette className="h-3.5 w-3.5 text-purple-600" />
+                          {listing.colour}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <ShieldCheck className="h-3.5 w-3.5 text-purple-600" />
+                        {listing.condition}
+                      </span>
+                      {listing.batteryHealth != null && (
+                        <span className="inline-flex items-center gap-1">
+                          <BatteryFull className="h-3.5 w-3.5 text-purple-600" />
+                          Battery {listing.batteryHealth}%
+                        </span>
+                      )}
+                    </div>
+
+                      <div className="mt-3 border-t border-gray-100 pt-2">
+                        <BranchAvailability availability={listing.availability} />
+                      </div>
+
+                      <a
+                        href={buildEnquiryHref(listing, enquiryBranch)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-purple-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-purple-700"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        Enquire on WhatsApp
+                      </a>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        </div>
+        </>
       ) : null}
     </section>
   )
