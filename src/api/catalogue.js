@@ -1,4 +1,9 @@
-const API_BASE = '/api'
+const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim()
+const API_BASE = (configuredApiBase || '/api').replace(/\/+$/, '')
+
+function apiUrl(path) {
+  return `${API_BASE}${path}`
+}
 
 const priceFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -18,7 +23,7 @@ function buildQuery(params) {
 }
 
 export async function getCatalogue(params = {}) {
-  const res = await fetch(`${API_BASE}/products${buildQuery(params)}`)
+  const res = await fetch(apiUrl(`/products${buildQuery(params)}`))
   if (!res.ok) throw new Error('Failed to load products')
   const data = await res.json()
   if (!data || !Array.isArray(data.items)) {
@@ -28,7 +33,7 @@ export async function getCatalogue(params = {}) {
 }
 
 export async function getProductDetail(id) {
-  const res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`)
+  const res = await fetch(apiUrl(`/products/${encodeURIComponent(id)}`))
   if (res.status === 404) return null
   if (!res.ok) throw new Error('Failed to load product')
   return res.json()
