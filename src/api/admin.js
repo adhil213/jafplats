@@ -144,3 +144,37 @@ export function deleteAdminProduct(id) {
     method: 'DELETE',
   })
 }
+
+export async function uploadImages(files) {
+  const form = new FormData()
+  for (const file of files) form.append('images', file)
+
+  const res = await fetch(apiUrl('/admin/uploads'), {
+    method: 'POST',
+    body: form,
+  })
+  const data = await res.json().catch(() => null)
+
+  if (!res.ok) {
+    throw new Error(data?.error || 'Image upload failed')
+  }
+
+  return data?.images || []
+}
+
+export function deleteUploadedImage(publicId) {
+  return request('/admin/uploads', {
+    method: 'DELETE',
+    body: JSON.stringify({ publicId }),
+  })
+}
+
+export function deleteAdminProductImage(productId, image) {
+  return request(`/admin/products/${encodeURIComponent(productId)}/images`, {
+    method: 'DELETE',
+    body: JSON.stringify({
+      publicId: image?.publicId || '',
+      url: image?.url || '',
+    }),
+  })
+}

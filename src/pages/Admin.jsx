@@ -17,15 +17,18 @@ import {
   createUsedDevice,
   deleteAdminProduct,
   deleteInventoryItem,
+  deleteUploadedImage,
   deleteUsedDevice,
   getAdminBranches,
   getAdminBrands,
   getAdminProducts,
   updateInventoryItem,
   updateUsedDevice,
+  uploadImages,
 } from '../api/admin'
 import { formatPrice } from '../api/catalogue'
 import AdminSettings from '../components/admin/AdminSettings'
+import ProductImageManager from '../components/admin/ProductImageManager'
 import { useSeo } from '../lib/useSeo'
 const USED_STATUSES = ['available', 'reserved', 'sold', 'transferring']
 const TYPE_FILTERS = ['all', 'new', 'used']
@@ -73,6 +76,8 @@ const emptyForm = {
   basePrice: '',
   description: '',
   productActive: true,
+  images: [],
+  pendingImages: [],
   branch: '',
   storage: '',
   colour: '',
@@ -154,6 +159,7 @@ function productToPayload(form) {
     basePricePaise: Math.round(Number(basePrice || 0) * 100),
     description: form.description.trim(),
     isActive: form.productActive,
+    images: form.images || [],
   }
 }
 
@@ -208,6 +214,17 @@ function listingPrice(listing) {
   return listing.kind === 'new'
     ? (listing.priceOverridePaise ?? listing.product.basePricePaise)
     : listing.pricePaise
+}
+
+function imageUrl(image) {
+  if (!image) return ''
+  return typeof image === 'string' ? image : image.url || ''
+}
+
+function listingImage(listing) {
+  const usedImage = (listing.images || []).map(imageUrl).find(Boolean)
+  const productImage = (listing.product.images || []).map(imageUrl).find(Boolean)
+  return usedImage || productImage || ''
 }
 
 function Detail({ label, value }) {
@@ -302,6 +319,16 @@ export default function Admin() {
     return true
   })
 
+  function updateProductImages(productId, images) {
+    setProducts((current) => {
+      const next = current.map((product) =>
+        product.id === productId ? { ...product, images } : product
+      )
+      writeAdminCache(next, branches, brands)
+      return next
+    })
+  }
+
   function openCreate(type) {
     if (branches.length === 0) {
       setError('No branches found. Add a branch before creating a phone listing.')
@@ -366,6 +393,8 @@ export default function Admin() {
           basePrice: '',
           description: '',
           productActive: true,
+          images: [],
+          pendingImages: [],
         }
       }
 
@@ -373,6 +402,8 @@ export default function Admin() {
         ...current,
         productMode: 'existing',
         productId: current.productId || products[0]?.id || '',
+        images: [],
+        pendingImages: [],
       }
     })
   }
@@ -390,12 +421,20 @@ export default function Admin() {
     setError('')
 
     let createdProductId = null
+    let uploadedImages = []
 
     try {
       let productId = editing?.productId || form.productId
 
       if (!editing && form.productMode === 'new') {
-        const created = await createAdminProduct(productToPayload(form))
+        if (form.pendingImages.length > 0) {
+          uploadedImages = await uploadImages(form.pendingImages)
+        }
+
+        const created = await createAdminProduct({
+          ...productToPayload(form),
+          images: [...(form.images || []), ...uploadedImages],
+        })
         productId = created.product.id
         createdProductId = productId
       }
@@ -426,6 +465,10 @@ export default function Admin() {
           setError(`${err.message}. The new product could not be cleaned up.`)
           return
         }
+      } else if (uploadedImages.length > 0) {
+        await Promise.allSettled(
+          uploadedImages.map((image) => deleteUploadedImage(image.publicId))
+        )
       }
       setError(err.message)
     } finally {
@@ -472,7 +515,7 @@ export default function Admin() {
           <p className="text-xs font-semibold uppercase tracking-wide text-purple-600">Admin</p>
           <h1 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">Phone inventory</h1>
           <p className="mt-1 text-sm text-gray-600">
-            All new and used phone listings in one place. Image upload will be added later.
+            Manage branches, brands, listings, and product photos in one place.
           </p>
         </div>
 
@@ -723,6 +766,30 @@ export default function Admin() {
                 </label>
               </div>
             )}
+
+            <div className="mt-4">
+              {form.productMode === 'new' ? (
+                <ProductImageManager
+                  images={form.images}
+                  pendingFiles={form.pendingImages}
+                  onImagesChange={(images) =>
+                    setForm((current) => ({ ...current, images }))
+                  }
+                  onPendingChange={(pendingImages) =>
+                    setForm((current) => ({ ...current, pendingImages }))
+                  }
+                  disabled={saving}
+                />
+              ) : editingProduct ? (
+                <ProductImageManager
+                  key={editingProduct.id}
+                  productId={editingProduct.id}
+                  images={editingProduct.images || []}
+                  onImagesChange={(images) => updateProductImages(editingProduct.id, images)}
+                  disabled={saving}
+                />
+              ) : null}
+            </div>
           </div>
 
           <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50/60 p-3 sm:p-4">
@@ -957,20 +1024,33 @@ export default function Admin() {
           </div>
         ) : (
           <div className="grid gap-3 lg:grid-cols-2">
-            {filteredListings.map((listing) => (
+            {filteredListings.map((listing) => {
+              const image = listingImage(listing)
+
+              return (
               <article
                 key={`${listing.kind}-${listing.id}`}
                 className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
               >
                 <div className="flex items-start gap-3">
                   <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full ${
                       listing.kind === 'new'
                         ? 'bg-purple-50 text-purple-700'
                         : 'bg-amber-50 text-amber-700'
                     }`}
                   >
-                    <Smartphone className="h-6 w-6" strokeWidth={1.5} />
+                    {image ? (
+                      <img
+                        src={image}
+                        alt={`${listing.product.brand} ${listing.product.model}`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-contain p-1"
+                      />
+                    ) : (
+                      <Smartphone className="h-6 w-6" strokeWidth={1.5} />
+                    )}
                   </div>
 
                   <div className="min-w-0 flex-1">
@@ -1051,7 +1131,8 @@ export default function Admin() {
                   </p>
                 </div>
               </article>
-            ))}
+              )
+            })}
           </div>
         )}
       </div>

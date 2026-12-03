@@ -24,6 +24,7 @@ function ProductDetailView({ id }) {
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState('')
+  const [activeImage, setActiveImage] = useState('')
 
   useEffect(() => {
     let active = true
@@ -50,7 +51,13 @@ function ProductDetailView({ id }) {
   const listings = detail?.listings ?? []
   const prices = listings.map((listing) => listing.pricePaise).filter(Number.isFinite)
   const lowestPrice = prices.length ? Math.min(...prices) : null
-  const image = product?.images?.[0] || listings.find((listing) => listing.image)?.image
+  const images = [
+    ...new Set([
+      ...(product?.images || []),
+      ...listings.map((listing) => listing.image).filter(Boolean),
+    ]),
+  ]
+  const image = activeImage || images[0] || null
   const allAvailability = listings.flatMap((listing) => listing.availability ?? [])
   const topEnquiryBranch = pickEnquiryBranch(allAvailability)
   const topEnquiryListing =
@@ -106,23 +113,51 @@ function ProductDetailView({ id }) {
       ) : product ? (
         <>
           <div className="mt-6 grid gap-8 md:grid-cols-2">
-            <div className="relative flex h-72 items-center justify-center overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm sm:h-96">
-              {image ? (
-                <img
-                  src={image}
-                  alt={product.name}
-                  decoding="async"
-                  className="h-full w-full object-contain p-6"
-                />
-              ) : (
-                <div className="flex flex-col items-center gap-2 text-gray-300">
-                  <Smartphone className="h-16 w-16" strokeWidth={1} />
-                  <span className="text-xs text-gray-400">No image available</span>
+            <div>
+              <div className="relative flex h-72 items-center justify-center overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm sm:h-96">
+                {image ? (
+                  <img
+                    src={image}
+                    alt={product.name}
+                    decoding="async"
+                    className="h-full w-full object-contain p-6"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-2 text-gray-300">
+                    <Smartphone className="h-16 w-16" strokeWidth={1} />
+                    <span className="text-xs text-gray-400">No image available</span>
+                  </div>
+                )}
+                <span className="absolute left-4 top-4 rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-700">
+                  {product.brand}
+                </span>
+              </div>
+
+              {images.length > 1 && (
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                  {images.map((imageUrl) => (
+                    <button
+                      key={imageUrl}
+                      type="button"
+                      onClick={() => setActiveImage(imageUrl)}
+                      className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border bg-white transition ${
+                        image === imageUrl
+                          ? 'border-purple-500 ring-2 ring-purple-100'
+                          : 'border-gray-100 hover:border-purple-300'
+                      }`}
+                      aria-label="View product image"
+                    >
+                      <img
+                        src={imageUrl}
+                        alt={`${product.name} preview`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-contain p-1"
+                      />
+                    </button>
+                  ))}
                 </div>
               )}
-              <span className="absolute left-4 top-4 rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-700">
-                {product.brand}
-              </span>
             </div>
 
             <div>
