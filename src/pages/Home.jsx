@@ -18,18 +18,20 @@ export default function Home() {
 
   useEffect(() => {
     let active = true
-    getCatalogue({ page: 1, pageSize: 5, sort: 'newest' })
+    const controller = new AbortController()
+    getCatalogue({ page: 1, pageSize: 5, sort: 'newest' }, { signal: controller.signal })
       .then((data) => {
         if (active) setItems(data.items)
       })
       .catch((err) => {
-        if (active) setError(err.message)
+        if (active && err.name !== 'AbortError') setError(err.message)
       })
       .finally(() => {
         if (active) setLoading(false)
       })
     return () => {
       active = false
+      controller.abort()
     }
   }, [])
 

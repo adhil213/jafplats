@@ -22,8 +22,8 @@ function buildQuery(params) {
   return query ? `?${query}` : ''
 }
 
-export async function getCatalogue(params = {}) {
-  const res = await fetch(apiUrl(`/products${buildQuery(params)}`))
+export async function getCatalogue(params = {}, { signal } = {}) {
+  const res = await fetch(apiUrl(`/products${buildQuery(params)}`), { signal })
   if (!res.ok) throw new Error('Failed to load products')
   const data = await res.json()
   if (!data || !Array.isArray(data.items)) {
@@ -32,8 +32,8 @@ export async function getCatalogue(params = {}) {
   return data
 }
 
-export async function getProductDetail(id) {
-  const res = await fetch(apiUrl(`/products/${encodeURIComponent(id)}`))
+export async function getProductDetail(id, { signal } = {}) {
+  const res = await fetch(apiUrl(`/products/${encodeURIComponent(id)}`), { signal })
   if (res.status === 404) return null
   if (!res.ok) throw new Error('Failed to load product')
   return res.json()

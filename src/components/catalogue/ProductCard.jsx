@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { BatteryFull, MessageCircle, Smartphone } from 'lucide-react'
 import { formatPrice } from '../../api/catalogue'
+import { optimizedImage } from '../../lib/images'
 import { buildEnquiryHref, pickEnquiryBranch } from '../../lib/whatsapp'
 import BranchAvailability from './BranchAvailability'
 
@@ -36,10 +37,13 @@ export default function ProductCard({ item }) {
       <div className="relative h-36 w-full overflow-hidden rounded-xl bg-gray-100 sm:h-44">
         {item.image ? (
           <img
-            src={item.image}
+            src={optimizedImage(item.image, { width: 480 })}
             alt={`${item.brand} ${item.model}`}
             loading="lazy"
             decoding="async"
+            width="480"
+            height="480"
+            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
             className="h-full w-full object-contain"
           />
         ) : (

@@ -10,6 +10,7 @@ import {
   Smartphone,
 } from 'lucide-react'
 import { formatPrice, getProductDetail } from '../api/catalogue'
+import { optimizedImage } from '../lib/images'
 import { buildEnquiryHref, pickEnquiryBranch } from '../lib/whatsapp'
 import { useSeo } from '../lib/useSeo'
 import BranchAvailability from '../components/catalogue/BranchAvailability'
@@ -28,15 +29,16 @@ function ProductDetailView({ id }) {
 
   useEffect(() => {
     let active = true
+    const controller = new AbortController()
 
-    getProductDetail(id)
+    getProductDetail(id, { signal: controller.signal })
       .then((result) => {
         if (!active) return
         if (result) setDetail(result)
         else setNotFound(true)
       })
       .catch((err) => {
-        if (active) setError(err.message)
+        if (active && err.name !== 'AbortError') setError(err.message)
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -44,6 +46,7 @@ function ProductDetailView({ id }) {
 
     return () => {
       active = false
+      controller.abort()
     }
   }, [id])
 
@@ -117,9 +120,13 @@ function ProductDetailView({ id }) {
               <div className="relative flex h-72 items-center justify-center overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm sm:h-96">
                 {image ? (
                   <img
-                    src={image}
+                    src={optimizedImage(image, { width: 960 })}
                     alt={product.name}
                     decoding="async"
+                    fetchPriority="high"
+                    width="960"
+                    height="960"
+                    sizes="(min-width: 768px) 50vw, 100vw"
                     className="h-full w-full object-contain p-6"
                   />
                 ) : (
@@ -148,10 +155,12 @@ function ProductDetailView({ id }) {
                       aria-label="View product image"
                     >
                       <img
-                        src={imageUrl}
+                        src={optimizedImage(imageUrl, { width: 160 })}
                         alt={`${product.name} preview`}
                         loading="lazy"
                         decoding="async"
+                        width="160"
+                        height="160"
                         className="h-full w-full object-contain p-1"
                       />
                     </button>

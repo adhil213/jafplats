@@ -6,6 +6,7 @@ import {
   updateAdminProduct,
   uploadImages,
 } from '../../api/admin'
+import { optimizedImage } from '../../lib/images'
 
 const MAX_IMAGES = 5
 
@@ -192,8 +193,12 @@ export default function ProductImageManager({
             className="relative aspect-square overflow-hidden rounded-xl border border-gray-200 bg-white"
           >
             <img
-              src={image.url}
+              src={optimizedImage(image.url, { width: 160 })}
               alt={`Product image ${index + 1}`}
+              loading="lazy"
+              decoding="async"
+              width="160"
+              height="160"
               className="h-full w-full object-contain p-1"
             />
 

@@ -52,22 +52,26 @@ export default function Catalogue({ routeBrand = null }) {
 
   useEffect(() => {
     let active = true
+    const controller = new AbortController()
 
-    getCatalogue(apiParams)
+    getCatalogue(apiParams, { signal: controller.signal })
       .then((data) => {
         if (active) setResult({ key: requestKey, data, error: '' })
       })
       .catch((err) => {
-        if (active) setResult({ key: requestKey, data: null, error: err.message })
+        if (active && err.name !== 'AbortError') {
+          setResult({ key: requestKey, data: null, error: err.message })
+        }
       })
 
     return () => {
       active = false
+      controller.abort()
     }
   }, [apiParams, requestKey])
 
   const loading = result.key !== requestKey
-  const data = loading ? null : result.data
+  const data = result.data
   const error = loading ? '' : result.error
 
   useSeo({
@@ -173,9 +177,7 @@ export default function Catalogue({ routeBrand = null }) {
         </aside>
 
         <div>
-          {loading ? (
-            <LoadingState />
-          ) : error ? (
+          {error ? (
             <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
               <p className="text-lg font-semibold text-gray-900">Could not load products</p>
               <p className="mt-1 text-sm text-gray-600">Please check your connection and try again.</p>
@@ -187,9 +189,11 @@ export default function Catalogue({ routeBrand = null }) {
                 Try again
               </button>
             </div>
-          ) : data?.items?.length ? (
+          ) : !data || (loading && !data.items?.length) ? (
+            <LoadingState />
+          ) : data.items?.length ? (
             <>
-              <ProductGrid items={data.items} />
+              <ProductGrid items={data.items} loading={loading} />
               <Pagination
                 page={data.page}
                 totalPages={data.totalPages}

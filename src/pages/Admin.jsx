@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -27,6 +27,7 @@ import {
   uploadImages,
 } from '../api/admin'
 import { formatPrice } from '../api/catalogue'
+import { optimizedImage } from '../lib/images'
 import AdminSettings from '../components/admin/AdminSettings'
 import ProductImageManager from '../components/admin/ProductImageManager'
 import { useSeo } from '../lib/useSeo'
@@ -310,14 +311,19 @@ export default function Admin() {
     }
   }, [])
 
-  const listings = flattenProducts(products)
-  const searchTerm = search.trim().toLowerCase()
-  const filteredListings = listings.filter((listing) => {
-    if (typeFilter !== 'all' && listing.kind !== typeFilter) return false
-    if (branchFilter !== 'all' && listing.branch?.id !== branchFilter) return false
-    if (searchTerm && !listingSearchText(listing).includes(searchTerm)) return false
-    return true
-  })
+  const deferredSearch = useDeferredValue(search)
+  const listings = useMemo(() => flattenProducts(products), [products])
+  const searchTerm = deferredSearch.trim().toLowerCase()
+  const filteredListings = useMemo(
+    () =>
+      listings.filter((listing) => {
+        if (typeFilter !== 'all' && listing.kind !== typeFilter) return false
+        if (branchFilter !== 'all' && listing.branch?.id !== branchFilter) return false
+        if (searchTerm && !listingSearchText(listing).includes(searchTerm)) return false
+        return true
+      }),
+    [listings, typeFilter, branchFilter, searchTerm]
+  )
 
   function updateProductImages(productId, images) {
     setProducts((current) => {
@@ -1042,10 +1048,12 @@ export default function Admin() {
                   >
                     {image ? (
                       <img
-                        src={image}
+                        src={optimizedImage(image, { width: 96 })}
                         alt={`${listing.product.brand} ${listing.product.model}`}
                         loading="lazy"
                         decoding="async"
+                        width="96"
+                        height="96"
                         className="h-full w-full object-contain p-1"
                       />
                     ) : (
