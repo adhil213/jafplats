@@ -10,8 +10,8 @@ function Pill({ active, children, onClick }) {
       aria-pressed={active}
       className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
         active
-          ? 'border-purple-600 bg-purple-600 text-white'
-          : 'border-gray-200 bg-white text-gray-700 hover:border-purple-300'
+          ? 'border-red-600 bg-red-600 text-white'
+          : 'border-gray-200 bg-white text-gray-700 hover:border-red-300'
       }`}
     >
       {children}
@@ -150,7 +150,7 @@ export default function CatalogueFilters({
               onChange={(event) => setMinPrice(event.target.value.replace(/\D/g, ''))}
               placeholder="Min"
               aria-label="Minimum price"
-              className="w-full rounded-full border border-gray-200 px-3 py-2 text-sm outline-none focus:border-purple-400"
+              className="w-full rounded-full border border-gray-200 px-3 py-2 text-sm outline-none focus:border-red-400"
             />
             <span className="text-gray-400">–</span>
             <input
@@ -159,7 +159,7 @@ export default function CatalogueFilters({
               onChange={(event) => setMaxPrice(event.target.value.replace(/\D/g, ''))}
               placeholder="Max"
               aria-label="Maximum price"
-              className="w-full rounded-full border border-gray-200 px-3 py-2 text-sm outline-none focus:border-purple-400"
+              className="w-full rounded-full border border-gray-200 px-3 py-2 text-sm outline-none focus:border-red-400"
             />
           </div>
           <button
@@ -175,14 +175,14 @@ export default function CatalogueFilters({
         <button
           type="button"
           onClick={onReset}
-          className="flex-1 rounded-full border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-purple-300"
+          className="flex-1 rounded-full border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-red-300"
         >
           Reset filters
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="flex-1 rounded-full bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-700 lg:hidden"
+          className="flex-1 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 lg:hidden"
         >
           Show results
         </button>

@@ -17,7 +17,7 @@ export default function BranchAvailability({ availability = [] }) {
           className="flex items-center justify-between gap-2 text-[11px] text-gray-600"
         >
           <span className="inline-flex items-center gap-1">
-            <MapPin className="h-3 w-3 text-purple-500" />
+            <MapPin className="h-3 w-3 text-red-500" />
             {entry.branch}
           </span>
           {showPrices && (

@@ -119,7 +119,7 @@ export default function AdminSettings({ branches, brands, onChanged }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-700">
               <Building2 className="h-4 w-4" />
             </span>
             <div>
@@ -137,7 +137,7 @@ export default function AdminSettings({ branches, brands, onChanged }) {
                 onChange={changeBranch}
                 placeholder="Kozhikode"
                 required
-                className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
               />
             </label>
 
@@ -149,7 +149,7 @@ export default function AdminSettings({ branches, brands, onChanged }) {
                 onChange={changeBranch}
                 inputMode="tel"
                 placeholder="9876543210"
-                className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
               />
             </label>
 
@@ -159,7 +159,7 @@ export default function AdminSettings({ branches, brands, onChanged }) {
                 type="checkbox"
                 checked={branchForm.active}
                 onChange={changeBranch}
-                className="h-4 w-4 accent-purple-600"
+                className="h-4 w-4 accent-red-600"
               />
               Active
             </label>
@@ -177,7 +177,7 @@ export default function AdminSettings({ branches, brands, onChanged }) {
               <button
                 type="submit"
                 disabled={saving === 'branch'}
-                className="inline-flex items-center gap-1.5 rounded-full bg-purple-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-purple-700 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
               >
                 {branchForm.id ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                 {saving === 'branch' ? 'Saving...' : branchForm.id ? 'Save branch' : 'Add branch'}
@@ -210,7 +210,7 @@ export default function AdminSettings({ branches, brands, onChanged }) {
                         whatsappNumber: branch.whatsappNumber || '',
                         active: branch.active,
                       })}
-                      className="rounded-full p-2 text-gray-500 transition hover:bg-purple-50 hover:text-purple-700"
+                      className="rounded-full p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700"
                       aria-label={`Edit ${branch.name}`}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -233,7 +233,7 @@ export default function AdminSettings({ branches, brands, onChanged }) {
 
         <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-700">
               <Tag className="h-4 w-4" />
             </span>
             <div>
@@ -251,7 +251,7 @@ export default function AdminSettings({ branches, brands, onChanged }) {
                 onChange={changeBrand}
                 placeholder="Nothing"
                 required
-                className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
               />
             </label>
 
@@ -261,7 +261,7 @@ export default function AdminSettings({ branches, brands, onChanged }) {
                 type="checkbox"
                 checked={brandForm.active}
                 onChange={changeBrand}
-                className="h-4 w-4 accent-purple-600"
+                className="h-4 w-4 accent-red-600"
               />
               Active
             </label>
@@ -279,7 +279,7 @@ export default function AdminSettings({ branches, brands, onChanged }) {
               <button
                 type="submit"
                 disabled={saving === 'brand'}
-                className="inline-flex items-center gap-1.5 rounded-full bg-purple-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-purple-700 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
               >
                 {brandForm.id ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                 {saving === 'brand' ? 'Saving...' : brandForm.id ? 'Save brand' : 'Add brand'}
@@ -308,7 +308,7 @@ export default function AdminSettings({ branches, brands, onChanged }) {
                         name: brand.name,
                         active: brand.active,
                       })}
-                      className="rounded-full p-2 text-gray-500 transition hover:bg-purple-50 hover:text-purple-700"
+                      className="rounded-full p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700"
                       aria-label={`Edit ${brand.name}`}
                     >
                       <Pencil className="h-3.5 w-3.5" />

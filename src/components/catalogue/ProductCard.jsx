@@ -53,7 +53,7 @@ export default function ProductCard({ item }) {
         )}
         <span
           className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-            isUsed ? 'bg-amber-100 text-amber-700' : 'bg-purple-100 text-purple-700'
+            isUsed ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
           }`}
         >
           {isUsed ? 'Used' : 'New'}
@@ -61,7 +61,7 @@ export default function ProductCard({ item }) {
       </div>
 
       <div className="mt-3 flex flex-1 flex-col">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-purple-600">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-red-600">
           {item.brand}
         </p>
         <h3 className="text-sm font-bold text-gray-900">{item.model}</h3>
@@ -74,7 +74,7 @@ export default function ProductCard({ item }) {
         )}
         {isUsed && item.batteryHealth != null && (
           <p className="mt-1 inline-flex items-center gap-1 text-xs text-gray-600">
-            <BatteryFull className="h-3.5 w-3.5 text-purple-600" />
+            <BatteryFull className="h-3.5 w-3.5 text-red-600" />
             Battery {item.batteryHealth}%
           </p>
         )}
@@ -86,16 +86,18 @@ export default function ProductCard({ item }) {
 
         <BranchAvailability availability={availability} />
 
-        <a
-          href={buildEnquiryHref(item, enquiryBranch)}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(event) => event.stopPropagation()}
-          className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-purple-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-purple-700"
-        >
-          <MessageCircle className="h-3.5 w-3.5" />
-          Enquire Now
-        </a>
+        <div className="mt-auto pt-3">
+          <a
+            href={buildEnquiryHref(item, enquiryBranch)}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(event) => event.stopPropagation()}
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            Enquire Now
+          </a>
+        </div>
       </div>
     </article>
   )

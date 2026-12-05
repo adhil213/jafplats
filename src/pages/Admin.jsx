@@ -511,14 +511,14 @@ export default function Admin() {
     <section className="mx-auto max-w-6xl px-5 pb-16 pt-8 sm:px-10">
       <Link
         to="/"
-        className="inline-flex items-center gap-1 text-sm font-semibold text-purple-600 hover:underline"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-red-600 hover:underline"
       >
         <ArrowLeft className="h-4 w-4" /> Back to home
       </Link>
 
       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-purple-600">Admin</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-red-600">Admin</p>
           <h1 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">Phone inventory</h1>
           <p className="mt-1 text-sm text-gray-600">
             Manage branches, brands, listings, and product photos in one place.
@@ -529,7 +529,7 @@ export default function Admin() {
           <button
             type="button"
             onClick={() => setShowSettings((current) => !current)}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-purple-200 hover:text-purple-700"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
           >
             <Settings className="h-4 w-4" />
             Branches & brands
@@ -537,7 +537,7 @@ export default function Admin() {
           <button
             type="button"
             onClick={() => openCreate('new')}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-700"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
           >
             <Plus className="h-4 w-4" />
             Add phone
@@ -594,7 +594,7 @@ export default function Admin() {
                   onClick={() => setForm((current) => ({ ...current, type }))}
                   className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition ${
                     form.type === type
-                      ? 'bg-white text-purple-700 shadow-sm'
+                      ? 'bg-white text-red-700 shadow-sm'
                       : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
@@ -614,7 +614,7 @@ export default function Admin() {
                     onClick={() => switchProductMode('existing')}
                     className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                       form.productMode === 'existing'
-                        ? 'bg-white text-purple-700 shadow-sm'
+                        ? 'bg-white text-red-700 shadow-sm'
                         : 'text-gray-600'
                     }`}
                   >
@@ -625,7 +625,7 @@ export default function Admin() {
                     onClick={() => switchProductMode('new')}
                     className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                       form.productMode === 'new'
-                        ? 'bg-white text-purple-700 shadow-sm'
+                        ? 'bg-white text-red-700 shadow-sm'
                         : 'text-gray-600'
                     }`}
                   >
@@ -649,7 +649,7 @@ export default function Admin() {
                   value={form.productId}
                   onChange={handleChange}
                   required
-                  className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                  className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                 >
                   <option value="">Select a product</option>
                   {products.map((product) => (
@@ -668,7 +668,7 @@ export default function Admin() {
                     value={form.brand}
                     onChange={handleChange}
                     required
-                    className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                    className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                   >
                     <option value="">Select a brand</option>
                     {brandOptions.map((brand) => (
@@ -692,7 +692,7 @@ export default function Admin() {
                     onChange={handleChange}
                     placeholder="iPhone 15"
                     required
-                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                   />
                 </label>
 
@@ -704,7 +704,7 @@ export default function Admin() {
                     onChange={handleChange}
                     placeholder="iPhone 15 128 GB"
                     required
-                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                   />
                 </label>
 
@@ -716,12 +716,12 @@ export default function Admin() {
                       value={form.slug}
                       onChange={handleChange}
                       placeholder="iphone-15-128-jaf-1016"
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                     />
                     <button
                       type="button"
                       onClick={generateSlug}
-                      className="shrink-0 rounded-xl border border-purple-200 px-3 py-2 text-xs font-semibold text-purple-700 transition hover:bg-purple-50"
+                      className="shrink-0 rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50"
                     >
                       Generate
                     </button>
@@ -743,7 +743,7 @@ export default function Admin() {
                       onChange={handleChange}
                       placeholder="49900"
                       required
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                     />
                   </label>
                 )}
@@ -754,7 +754,7 @@ export default function Admin() {
                     type="checkbox"
                     checked={form.productActive}
                     onChange={handleChange}
-                    className="h-4 w-4 accent-purple-600"
+                    className="h-4 w-4 accent-red-600"
                   />
                   Visible in catalogue
                 </label>
@@ -767,7 +767,7 @@ export default function Admin() {
                     onChange={handleChange}
                     rows={2}
                     placeholder="Short product description"
-                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                   />
                 </label>
               </div>
@@ -811,7 +811,7 @@ export default function Admin() {
                   value={form.branch}
                   onChange={handleChange}
                   required
-                  className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                  className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                 >
                   {branches.map((branch) => (
                     <option key={branch.id} value={branch.id}>
@@ -829,7 +829,7 @@ export default function Admin() {
                   onChange={handleChange}
                   placeholder={form.type === 'new' ? '128GB' : '256GB'}
                   required
-                  className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                  className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                 />
               </label>
 
@@ -840,7 +840,7 @@ export default function Admin() {
                   value={form.colour}
                   onChange={handleChange}
                   placeholder={form.type === 'new' ? 'Blue' : 'Silver'}
-                  className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                  className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                 />
               </label>
 
@@ -856,7 +856,7 @@ export default function Admin() {
                       value={form.quantity}
                       onChange={handleChange}
                       required
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                     />
                   </label>
 
@@ -870,7 +870,7 @@ export default function Admin() {
                       value={form.priceOverride}
                       onChange={handleChange}
                       placeholder="Use product base price"
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                     />
                   </label>
 
@@ -880,7 +880,7 @@ export default function Admin() {
                       type="checkbox"
                       checked={form.isActive}
                       onChange={handleChange}
-                      className="h-4 w-4 accent-purple-600"
+                      className="h-4 w-4 accent-red-600"
                     />
                     Visible in catalogue
                   </label>
@@ -895,7 +895,7 @@ export default function Admin() {
                       onChange={handleChange}
                       placeholder="Good"
                       required
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                     />
                   </label>
 
@@ -909,7 +909,7 @@ export default function Admin() {
                       value={form.batteryHealth}
                       onChange={handleChange}
                       placeholder="89"
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                     />
                   </label>
 
@@ -924,7 +924,7 @@ export default function Admin() {
                       onChange={handleChange}
                       placeholder="149900"
                       required
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                     />
                   </label>
 
@@ -934,7 +934,7 @@ export default function Admin() {
                       name="status"
                       value={form.status}
                       onChange={handleChange}
-                      className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+                      className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                     >
                       {USED_STATUSES.map((status) => (
                         <option key={status} value={status}>
@@ -959,7 +959,7 @@ export default function Admin() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-purple-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Check className="h-4 w-4" />
               {saving ? 'Saving...' : editing ? 'Save changes' : 'Add phone'}
@@ -977,7 +977,7 @@ export default function Admin() {
               onClick={() => setTypeFilter(type)}
               className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition ${
                 typeFilter === type
-                  ? 'bg-white text-purple-700 shadow-sm'
+                  ? 'bg-white text-red-700 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -993,14 +993,14 @@ export default function Admin() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search model, storage, colour..."
-              className="w-full rounded-full border border-gray-200 py-2 pl-9 pr-4 text-sm text-gray-900 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100 sm:w-64"
+              className="w-full rounded-full border border-gray-200 py-2 pl-9 pr-4 text-sm text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100 sm:w-64"
             />
           </label>
 
           <select
             value={branchFilter}
             onChange={(event) => setBranchFilter(event.target.value)}
-            className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-100"
+            className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
           >
             <option value="all">All branches</option>
             {branches.map((branch) => (
@@ -1042,7 +1042,7 @@ export default function Admin() {
                   <div
                     className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full ${
                       listing.kind === 'new'
-                        ? 'bg-purple-50 text-purple-700'
+                        ? 'bg-red-50 text-red-700'
                         : 'bg-amber-50 text-amber-700'
                     }`}
                   >
@@ -1066,7 +1066,7 @@ export default function Admin() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
                           listing.kind === 'new'
-                            ? 'bg-purple-100 text-purple-700'
+                            ? 'bg-red-100 text-red-700'
                             : 'bg-amber-100 text-amber-700'
                         }`}
                       >
@@ -1087,7 +1087,7 @@ export default function Admin() {
                     <button
                       type="button"
                       onClick={() => openEdit(listing)}
-                      className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-600 transition hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700"
+                      className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
                     >
                       <Pencil className="h-3.5 w-3.5" /> Edit
                     </button>

@@ -7,7 +7,7 @@ export default function SortControl({ value, onChange }) {
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-800 outline-none focus:border-purple-400"
+        className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-800 outline-none focus:border-red-400"
       >
         {SORT_OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>

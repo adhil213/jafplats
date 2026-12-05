@@ -38,16 +38,14 @@ export default function Home() {
   return (
     <>
       <section className="relative overflow-hidden px-5 pb-8 pt-6 sm:px-10">
-        <div className="pointer-events-none absolute -right-20 top-0 h-full w-2/3 rounded-l-[200px] bg-gradient-to-br from-purple-100 to-purple-200/60" />
+        <div className="pointer-events-none absolute -right-20 top-0 h-full w-2/3 rounded-l-[200px] bg-gradient-to-br from-red-100 to-red-200/60" />
 
         <div className="relative z-10 max-w-2xl">
-          <span className="inline-block rounded-full bg-purple-100 px-4 py-1 text-xs font-semibold text-purple-700">
-            JAF Planet
-          </span>
+          
 
           <h1 className="mt-5 text-4xl font-extrabold leading-tight text-gray-900 sm:text-5xl">
             Find your next phone with{' '}
-            <span className="text-purple-600">live branch availability</span>.
+            <span className="text-red-600">live branch availability</span>.
           </h1>
           <p className="mt-3 max-w-xl text-base text-gray-700">
             Browse brand new and pre-owned phones, compare branches, and enquire directly on
@@ -57,14 +55,14 @@ export default function Home() {
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link
               to="/products"
-              className="flex items-center justify-center gap-2 rounded-full bg-purple-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-purple-300 transition hover:bg-purple-700"
+              className="flex items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-red-300 transition hover:bg-red-700"
             >
               Browse all phones
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/iphone"
-              className="flex items-center justify-center gap-2 rounded-full border border-purple-200 bg-white px-6 py-3 text-sm font-semibold text-purple-700 transition hover:bg-purple-50"
+              className="flex items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-6 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-50"
             >
               Shop iPhones
             </Link>
@@ -78,9 +76,9 @@ export default function Home() {
             <Link
               key={category.to}
               to={category.to}
-              className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 bg-white p-3 transition hover:border-purple-300 hover:shadow-sm"
+              className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 bg-white p-3 transition hover:border-red-300 hover:shadow-sm"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-red-50 text-red-600">
                 <Smartphone className="h-6 w-6" strokeWidth={1.5} />
               </div>
               <span className="text-xs font-semibold text-gray-800">{category.label}</span>
@@ -92,12 +90,12 @@ export default function Home() {
       <section className="px-5 pb-8 pt-10 sm:px-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold text-purple-600">Latest arrivals</p>
+            <p className="text-xs font-semibold text-red-600">Latest arrivals</p>
             <h2 className="text-xl font-extrabold text-gray-900 sm:text-2xl">Explore Our Collection</h2>
           </div>
           <Link
             to="/products"
-            className="flex items-center gap-1 text-sm font-semibold text-purple-600 hover:underline"
+            className="flex items-center gap-1 text-sm font-semibold text-red-600 hover:underline"
           >
             View All <ArrowRight className="h-4 w-4" />
           </Link>
@@ -118,7 +116,7 @@ export default function Home() {
               </p>
               <Link
                 to="/products"
-                className="mt-4 inline-block rounded-full bg-purple-600 px-5 py-2 text-sm font-semibold text-white hover:bg-purple-700"
+                className="mt-4 inline-block rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700"
               >
                 View products
               </Link>

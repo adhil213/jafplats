@@ -82,7 +82,7 @@ function ProductDetailView({ id }) {
     <section className="mx-auto max-w-6xl px-5 pb-16 pt-8 sm:px-10">
       <Link
         to="/products"
-        className="inline-flex items-center gap-1 text-sm font-semibold text-purple-600 hover:underline"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-red-600 hover:underline"
       >
         <ArrowLeft className="h-4 w-4" /> Back to products
       </Link>
@@ -95,7 +95,7 @@ function ProductDetailView({ id }) {
           <p className="mt-1 text-sm text-gray-600">Please try again in a moment.</p>
           <Link
             to="/products"
-            className="mt-4 inline-block rounded-full bg-purple-600 px-5 py-2 text-sm font-semibold text-white hover:bg-purple-700"
+            className="mt-4 inline-block rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700"
           >
             View all products
           </Link>
@@ -108,7 +108,7 @@ function ProductDetailView({ id }) {
           </p>
           <Link
             to="/products"
-            className="mt-4 inline-block rounded-full bg-purple-600 px-5 py-2 text-sm font-semibold text-white hover:bg-purple-700"
+            className="mt-4 inline-block rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700"
           >
             View all products
           </Link>
@@ -135,7 +135,7 @@ function ProductDetailView({ id }) {
                     <span className="text-xs text-gray-400">No image available</span>
                   </div>
                 )}
-                <span className="absolute left-4 top-4 rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold text-purple-700">
+                <span className="absolute left-4 top-4 rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
                   {product.brand}
                 </span>
               </div>
@@ -149,8 +149,8 @@ function ProductDetailView({ id }) {
                       onClick={() => setActiveImage(imageUrl)}
                       className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border bg-white transition ${
                         image === imageUrl
-                          ? 'border-purple-500 ring-2 ring-purple-100'
-                          : 'border-gray-100 hover:border-purple-300'
+                          ? 'border-red-500 ring-2 ring-red-100'
+                          : 'border-gray-100 hover:border-red-300'
                       }`}
                       aria-label="View product image"
                     >
@@ -175,7 +175,7 @@ function ProductDetailView({ id }) {
               </h1>
               <p className="mt-1 text-sm text-gray-500">{product.name}</p>
 
-              <p className="mt-3 text-2xl font-bold text-purple-600">
+              <p className="mt-3 text-2xl font-bold text-red-600">
                 {lowestPrice != null ? `${prices.length > 1 ? 'From ' : ''}${formatPrice(lowestPrice)}` : 'Price on request'}
               </p>
 
@@ -197,7 +197,7 @@ function ProductDetailView({ id }) {
                     href={buildEnquiryHref(topEnquiryListing, topEnquiryBranch)}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-purple-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-purple-700"
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
                   >
                     <MessageCircle className="h-4 w-4" />
                     Enquire on WhatsApp
@@ -233,7 +233,7 @@ function ProductDetailView({ id }) {
                           className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                             listing.listingType === 'used'
                               ? 'bg-amber-100 text-amber-700'
-                              : 'bg-purple-100 text-purple-700'
+                              : 'bg-red-100 text-red-700'
                           }`}
                         >
                           {listing.condition}
@@ -253,23 +253,23 @@ function ProductDetailView({ id }) {
                     <div className="mt-3 flex flex-wrap gap-3 text-xs text-gray-600">
                       {listing.storage && (
                         <span className="inline-flex items-center gap-1">
-                          <HardDrive className="h-3.5 w-3.5 text-purple-600" />
+                          <HardDrive className="h-3.5 w-3.5 text-red-600" />
                           {listing.storage}
                         </span>
                       )}
                       {listing.colour && (
                         <span className="inline-flex items-center gap-1">
-                          <Palette className="h-3.5 w-3.5 text-purple-600" />
+                          <Palette className="h-3.5 w-3.5 text-red-600" />
                           {listing.colour}
                         </span>
                       )}
                       <span className="inline-flex items-center gap-1">
-                        <ShieldCheck className="h-3.5 w-3.5 text-purple-600" />
+                        <ShieldCheck className="h-3.5 w-3.5 text-red-600" />
                         {listing.condition}
                       </span>
                       {listing.batteryHealth != null && (
                         <span className="inline-flex items-center gap-1">
-                          <BatteryFull className="h-3.5 w-3.5 text-purple-600" />
+                          <BatteryFull className="h-3.5 w-3.5 text-red-600" />
                           Battery {listing.batteryHealth}%
                         </span>
                       )}
@@ -283,7 +283,7 @@ function ProductDetailView({ id }) {
                         href={buildEnquiryHref(listing, enquiryBranch)}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-purple-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-purple-700"
+                        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
                       >
                         <MessageCircle className="h-4 w-4" />
                         Enquire on WhatsApp

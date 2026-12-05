@@ -27,7 +27,7 @@ export default function Pagination({ page, totalPages, onChange }) {
         onClick={() => onChange(page - 1)}
         disabled={page <= 1}
         aria-label="Previous page"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-purple-300 disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-red-300 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -41,8 +41,8 @@ export default function Pagination({ page, totalPages, onChange }) {
             aria-current={entry === page ? 'page' : undefined}
             className={`h-9 min-w-9 rounded-full px-3 text-sm font-semibold transition ${
               entry === page
-                ? 'bg-purple-600 text-white'
-                : 'border border-gray-200 bg-white text-gray-700 hover:border-purple-300'
+                ? 'bg-red-600 text-white'
+                : 'border border-gray-200 bg-white text-gray-700 hover:border-red-300'
             }`}
           >
             {entry}
@@ -59,7 +59,7 @@ export default function Pagination({ page, totalPages, onChange }) {
         onClick={() => onChange(page + 1)}
         disabled={page >= totalPages}
         aria-label="Next page"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-purple-300 disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-red-300 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <ChevronRight className="h-4 w-4" />
       </button>

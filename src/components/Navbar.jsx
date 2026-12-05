@@ -19,8 +19,8 @@ export default function Navbar() {
   const linkClass = ({ isActive }) =>
     `border-b-2 pb-1 text-sm font-medium transition ${
       isActive
-        ? 'border-purple-600 text-purple-600'
-        : 'border-transparent text-gray-800 hover:text-purple-600'
+        ? 'border-red-600 text-red-600'
+        : 'border-transparent text-gray-800 hover:text-red-600'
     }`
 
   return (
@@ -48,7 +48,7 @@ export default function Navbar() {
         <div className="flex items-center gap-3 sm:gap-4">
           <Link
             to="/products"
-            className="hidden rounded-full bg-purple-600 px-5 py-2 text-sm font-semibold text-white shadow-md shadow-purple-300 transition hover:bg-purple-700 sm:flex"
+            className="hidden rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white shadow-md shadow-red-300 transition hover:bg-red-700 sm:flex"
           >
             Browse Phones
           </Link>
@@ -63,7 +63,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <nav className="mt-4 flex flex-col gap-3 border-t border-purple-100 pt-4 md:hidden">
+        <nav className="mt-4 flex flex-col gap-3 border-t border-red-100 pt-4 md:hidden">
           {navLinks.map((link) => (
             <NavLink
               key={link.to}
@@ -78,7 +78,7 @@ export default function Navbar() {
           <Link
             to="/products"
             onClick={() => setOpen(false)}
-            className="flex items-center justify-center rounded-full bg-purple-600 px-5 py-2 text-sm font-semibold text-white shadow-md shadow-purple-300 transition hover:bg-purple-700"
+            className="flex items-center justify-center rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white shadow-md shadow-red-300 transition hover:bg-red-700"
           >
             Browse Phones
           </Link>

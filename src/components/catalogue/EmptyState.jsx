@@ -20,7 +20,7 @@ export default function EmptyState({ onReset }) {
           <Link
             key={link.to}
             to={link.to}
-            className="rounded-full border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-purple-300"
+            className="rounded-full border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-red-300"
           >
             {link.label}
           </Link>
@@ -29,7 +29,7 @@ export default function EmptyState({ onReset }) {
           <button
             type="button"
             onClick={onReset}
-            className="rounded-full bg-purple-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-700"
+            className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
           >
             Reset filters
           </button>

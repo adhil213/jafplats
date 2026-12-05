@@ -160,7 +160,7 @@ export default function ProductImageManager({
           type="button"
           onClick={openPicker}
           disabled={disabled || busy || totalImages >= MAX_IMAGES}
-          className="inline-flex items-center gap-1.5 rounded-full border border-purple-200 px-3 py-1.5 text-[11px] font-semibold text-purple-700 transition hover:bg-purple-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-full border border-red-200 px-3 py-1.5 text-[11px] font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -203,7 +203,7 @@ export default function ProductImageManager({
             />
 
             {index === 0 && (
-              <span className="absolute left-1 top-1 rounded-full bg-purple-600 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+              <span className="absolute left-1 top-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[9px] font-semibold text-white">
                 Primary
               </span>
             )}
@@ -214,7 +214,7 @@ export default function ProductImageManager({
                   type="button"
                   onClick={() => makePrimary(index)}
                   disabled={busy}
-                  className="rounded-full bg-white/90 p-1 text-gray-600 shadow-sm transition hover:text-purple-700 disabled:opacity-50"
+                  className="rounded-full bg-white/90 p-1 text-gray-600 shadow-sm transition hover:text-red-700 disabled:opacity-50"
                   aria-label="Make primary image"
                   title="Make primary image"
                 >
@@ -240,10 +240,10 @@ export default function ProductImageManager({
         {pendingFiles.map((file, index) => (
           <div
             key={`${file.name}-${file.lastModified}-${index}`}
-            className="relative aspect-square overflow-hidden rounded-xl border border-dashed border-purple-200 bg-purple-50/40"
+            className="relative aspect-square overflow-hidden rounded-xl border border-dashed border-red-200 bg-red-50/40"
           >
             <PendingPreview file={file} />
-            <span className="absolute left-1 top-1 rounded-full bg-purple-600 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+            <span className="absolute left-1 top-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[9px] font-semibold text-white">
               New
             </span>
             <button

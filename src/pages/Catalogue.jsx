@@ -123,7 +123,7 @@ export default function Catalogue({ routeBrand = null }) {
     <section className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-purple-600">
+          <p className="text-xs font-semibold uppercase tracking-wide text-red-600">
             {copy.eyebrow}
           </p>
           <h1 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">{copy.title}</h1>
@@ -153,7 +153,7 @@ export default function Catalogue({ routeBrand = null }) {
             <SlidersHorizontal className="h-4 w-4" />
             Filters
             {activeFilterCount > 0 && (
-              <span className="rounded-full bg-purple-600 px-1.5 py-0.5 text-[10px] text-white">
+              <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] text-white">
                 {activeFilterCount}
               </span>
             )}
@@ -184,7 +184,7 @@ export default function Catalogue({ routeBrand = null }) {
               <button
                 type="button"
                 onClick={() => setRetryToken((value) => value + 1)}
-                className="mt-4 rounded-full bg-purple-600 px-5 py-2 text-sm font-semibold text-white hover:bg-purple-700"
+                className="mt-4 rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700"
               >
                 Try again
               </button>

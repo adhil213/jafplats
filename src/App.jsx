@@ -17,7 +17,7 @@ function ScrollToTop() {
 
 function App() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-white to-purple-100">
+    <div className="min-h-screen bg-gradient-to-br from-white via-white to-red-100">
       <div className="mx-auto w-full max-w-7xl">
         <ScrollToTop />
         <Navbar />
