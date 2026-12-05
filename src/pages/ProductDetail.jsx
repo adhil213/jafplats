@@ -2,10 +2,15 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
+  BadgeCheck,
   BatteryFull,
+  Cpu,
   HardDrive,
+  Hash,
+  MapPin,
   MessageCircle,
   Palette,
+  RefreshCw,
   ShieldCheck,
   Smartphone,
 } from 'lucide-react'
@@ -14,6 +19,71 @@ import { optimizedImage } from '../lib/images'
 import { buildEnquiryHref, pickEnquiryBranch } from '../lib/whatsapp'
 import { useSeo } from '../lib/useSeo'
 import BranchAvailability from '../components/catalogue/BranchAvailability'
+
+function uniqueValues(values) {
+  return [...new Set(values.filter((value) => value != null && value !== ''))]
+}
+
+function numberValues(values) {
+  return values.filter((value) => Number.isFinite(value))
+}
+
+function formatList(values, fallback = 'Not reported') {
+  return values.length ? values.join(' · ') : fallback
+}
+
+function formatPercentRange(values) {
+  if (!values.length) return 'Not reported'
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  return min === max ? `${min}%` : `${min}% – ${max}%`
+}
+
+function formatCycleRange(values) {
+  if (!values.length) return 'Not reported'
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  if (min === max) return `${min} cycle${min === 1 ? '' : 's'}`
+  return `${min} – ${max} cycles`
+}
+
+function listingTypeLabel(listing) {
+  return listing.listingType === 'used' ? 'Pre-owned' : 'New'
+}
+
+function listingConditionLabel(listing) {
+  if (listing.listingType === 'used') {
+    return listing.deviceCondition || listing.condition || 'Pre-owned'
+  }
+  return listing.deviceCondition || listing.condition || 'Brand new'
+}
+
+function SpecTile({ icon: Icon, label, value }) {
+  return (
+    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition hover:border-red-100 hover:shadow-md">
+      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-red-50 text-red-600">
+        <Icon className="h-4 w-4" />
+      </span>
+      <p className="mt-3 text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+        {label}
+      </p>
+      <p className="mt-1 break-words text-sm font-semibold text-gray-900">
+        {value}
+      </p>
+    </div>
+  )
+}
+
+function ListingSpec({ label, value }) {
+  return (
+    <div>
+      <dt className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-xs font-semibold text-gray-900">{value}</dd>
+    </div>
+  )
+}
 
 export default function ProductDetail() {
   const { id } = useParams()
@@ -67,6 +137,36 @@ function ProductDetailView({ id }) {
     listings.find((listing) =>
       (listing.availability ?? []).some((entry) => entry === topEnquiryBranch)
     ) ?? listings[0]
+
+  const storages = uniqueValues(listings.map((listing) => listing.storage))
+  const colours = uniqueValues(listings.map((listing) => listing.colour))
+  const types = uniqueValues(listings.map(listingTypeLabel))
+  const conditions = uniqueValues(listings.map(listingConditionLabel))
+  const batteries = numberValues(listings.map((listing) => listing.batteryHealth))
+  const cycles = numberValues(listings.map((listing) => listing.cycleCount))
+  const branches = uniqueValues(allAvailability.map((entry) => entry.branch))
+
+  const specs = [
+    { icon: Smartphone, label: 'Brand', value: product?.brand || '—' },
+    { icon: Cpu, label: 'Model', value: product?.model || '—' },
+    {
+      icon: BadgeCheck,
+      label: 'Type',
+      value: formatList(types, 'Not currently listed'),
+    },
+    { icon: HardDrive, label: 'Storage', value: formatList(storages) },
+    { icon: Palette, label: 'Colour', value: formatList(colours) },
+    { icon: ShieldCheck, label: 'Condition', value: formatList(conditions) },
+    { icon: BatteryFull, label: 'Battery health', value: formatPercentRange(batteries) },
+    { icon: RefreshCw, label: 'Cycle count', value: formatCycleRange(cycles) },
+    {
+      icon: MapPin,
+      label: 'Availability',
+      value: branches.length
+        ? `${branches.length} branch${branches.length === 1 ? '' : 'es'}`
+        : 'Not currently available',
+    },
+  ]
 
   useSeo({
     title: product ? `${product.name} | JAF Planet` : 'Product | JAF Planet',
@@ -208,6 +308,31 @@ function ProductDetailView({ id }) {
           </div>
 
           <div className="mt-10">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="text-xl font-extrabold text-gray-900">
+                  Phone specifications
+                </h2>
+                <p className="mt-1 text-sm text-gray-600">
+                  All available details for this phone, at a glance.
+                </p>
+              </div>
+              {product.code && (
+                <span className="inline-flex w-fit items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-[11px] font-semibold text-gray-600">
+                  <Hash className="h-3 w-3" />
+                  {product.code}
+                </span>
+              )}
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {specs.map((spec) => (
+                <SpecTile key={spec.label} {...spec} />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-10">
             <h2 className="text-xl font-extrabold text-gray-900">Choose an option</h2>
             <p className="mt-1 text-sm text-gray-600">
               Prices and availability are shown per configuration and branch.
@@ -236,44 +361,45 @@ function ProductDetailView({ id }) {
                               : 'bg-red-100 text-red-700'
                           }`}
                         >
-                          {listing.condition}
+                          {listingTypeLabel(listing)}
                         </span>
-                        <p className="mt-2 text-sm font-bold text-gray-900">
-                          {[listing.storage, listing.colour].filter(Boolean).join(' · ')}
+                        <p className="mt-2 text-base font-bold text-gray-900">
+                          {listing.storage || 'Standard storage'}
                         </p>
-                        {listing.listingType === 'used' && listing.deviceCondition && (
-                          <p className="text-xs text-gray-500">{listing.deviceCondition}</p>
-                        )}
+                        <p className="text-xs text-gray-500">
+                          {listing.colour || 'Colour not specified'}
+                        </p>
                       </div>
                       <p className="shrink-0 text-sm font-bold text-gray-900">
                         {formatPrice(listing.pricePaise)}
                       </p>
                     </div>
 
-                    <div className="mt-3 flex flex-wrap gap-3 text-xs text-gray-600">
-                      {listing.storage && (
-                        <span className="inline-flex items-center gap-1">
-                          <HardDrive className="h-3.5 w-3.5 text-red-600" />
-                          {listing.storage}
-                        </span>
-                      )}
-                      {listing.colour && (
-                        <span className="inline-flex items-center gap-1">
-                          <Palette className="h-3.5 w-3.5 text-red-600" />
-                          {listing.colour}
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-1">
-                        <ShieldCheck className="h-3.5 w-3.5 text-red-600" />
-                        {listing.condition}
-                      </span>
-                      {listing.batteryHealth != null && (
-                        <span className="inline-flex items-center gap-1">
-                          <BatteryFull className="h-3.5 w-3.5 text-red-600" />
-                          Battery {listing.batteryHealth}%
-                        </span>
-                      )}
-                    </div>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-gray-50/80 p-3">
+                      <ListingSpec label="Condition" value={listingConditionLabel(listing)} />
+                      <ListingSpec
+                        label="Battery health"
+                        value={
+                          listing.batteryHealth != null
+                            ? `${listing.batteryHealth}%`
+                            : 'Not reported'
+                        }
+                      />
+                      <ListingSpec
+                        label="Cycle count"
+                        value={
+                          listing.cycleCount != null
+                            ? `${listing.cycleCount} cycle${listing.cycleCount === 1 ? '' : 's'}`
+                            : 'Not reported'
+                        }
+                      />
+                      <ListingSpec
+                        label="Availability"
+                        value={`${listing.availability?.length || 0} branch${
+                          (listing.availability?.length || 0) === 1 ? '' : 'es'
+                        }`}
+                      />
+                    </dl>
 
                       <div className="mt-3 border-t border-gray-100 pt-2">
                         <BranchAvailability availability={listing.availability} />

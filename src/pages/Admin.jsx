@@ -22,6 +22,7 @@ import {
   getAdminBranches,
   getAdminBrands,
   getAdminProducts,
+  updateAdminProduct,
   updateInventoryItem,
   updateUsedDevice,
   uploadImages,
@@ -31,9 +32,95 @@ import { optimizedImage } from '../lib/images'
 import AdminSettings from '../components/admin/AdminSettings'
 import ProductImageManager from '../components/admin/ProductImageManager'
 import { useSeo } from '../lib/useSeo'
-const USED_STATUSES = ['available', 'reserved', 'sold', 'transferring']
 const TYPE_FILTERS = ['all', 'new', 'used']
 const ADMIN_CACHE_KEY = 'jaf-admin-cache-v2'
+
+const STATUS_OPTIONS = [
+  { value: 'available', label: 'Available' },
+  { value: 'booked', label: 'Booked' },
+  { value: 'sold', label: 'Sold' },
+  { value: 'not_available', label: 'Not available' },
+]
+
+const FORM_STATUS_TO_USED_STATUS = {
+  available: 'available',
+  booked: 'reserved',
+  sold: 'sold',
+  not_available: 'transferring',
+}
+
+const USED_STATUS_TO_FORM_STATUS = {
+  available: 'available',
+  reserved: 'booked',
+  sold: 'sold',
+  transferring: 'not_available',
+}
+
+const STORAGE_OPTIONS = ['16GB', '32GB', '64GB', '128GB', '256GB', '512GB', '1TB', '2TB']
+
+const CONDITION_OPTIONS = ['New', 'Like new', 'Excellent', 'Good', 'Fair', 'Poor']
+
+const IPHONE_MODELS = [
+  'iPhone 18 Pro Max',
+  'iPhone 18 Pro',
+  'iPhone 18 Plus',
+  'iPhone 18',
+  'iPhone 18e',
+  'iPhone 17 Pro Max',
+  'iPhone 17 Pro',
+  'iPhone 17 Plus',
+  'iPhone 17',
+  'iPhone 17e',
+  'iPhone Air',
+  'iPhone 16 Pro Max',
+  'iPhone 16 Pro',
+  'iPhone 16 Plus',
+  'iPhone 16e',
+  'iPhone 16',
+  'iPhone 15 Pro Max',
+  'iPhone 15 Pro',
+  'iPhone 15 Plus',
+  'iPhone 15',
+  'iPhone 14 Pro Max',
+  'iPhone 14 Pro',
+  'iPhone 14 Plus',
+  'iPhone 14',
+  'iPhone SE (3rd generation)',
+  'iPhone 13 Pro Max',
+  'iPhone 13 Pro',
+  'iPhone 13 mini',
+  'iPhone 13',
+  'iPhone SE (2nd generation)',
+  'iPhone 12 Pro Max',
+  'iPhone 12 Pro',
+  'iPhone 12 mini',
+  'iPhone 12',
+  'iPhone 11 Pro Max',
+  'iPhone 11 Pro',
+  'iPhone 11',
+  'iPhone XS Max',
+  'iPhone XS',
+  'iPhone XR',
+  'iPhone X',
+  'iPhone 8 Plus',
+  'iPhone 8',
+  'iPhone SE (1st generation)',
+  'iPhone 7 Plus',
+  'iPhone 7',
+  'iPhone 6s Plus',
+  'iPhone 6s',
+  'iPhone 6 Plus',
+  'iPhone 6',
+  'iPhone 5s',
+  'iPhone 5c',
+  'iPhone 5',
+]
+
+const labelClass = 'text-xs font-semibold text-gray-600'
+const controlClass =
+  'mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal text-gray-900 outline-none transition focus:border-red-400 focus:ring-2 focus:ring-red-100'
+const sectionClass = 'rounded-2xl border border-gray-100 bg-white p-4 sm:p-5'
+const sectionTitleClass = 'text-sm font-bold text-gray-900'
 
 function readAdminCache() {
   try {
@@ -68,7 +155,7 @@ function writeAdminCache(products, branches, brands) {
 
 const emptyForm = {
   type: 'new',
-  productMode: 'existing',
+  productMode: 'new',
   productId: '',
   brand: '',
   model: '',
@@ -83,20 +170,12 @@ const emptyForm = {
   storage: '',
   colour: '',
   quantity: '1',
-  priceOverride: '',
   isActive: true,
-  condition: '',
-  batteryHealth: '',
+  condition: 'New',
+  batteryHealth: '100',
+  cycleCount: '0',
   price: '',
   status: 'available',
-}
-
-function slugify(value) {
-  return String(value)
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
 }
 
 function productFields(product) {
@@ -117,35 +196,53 @@ function listingToForm(listing) {
     productMode: 'existing',
     productId: listing.product.id,
     ...productFields(listing.product),
+    images: listing.product.images || [],
+    pendingImages: [],
     branch: listing.branch?.id || '',
     storage: listing.storage || '',
     colour: listing.colour || '',
   }
 
   if (listing.kind === 'new') {
+    const status =
+      listing.status || (listing.isActive ? 'available' : 'not_available')
+
     return {
       ...base,
       quantity: String(listing.quantity),
-      priceOverride:
-        listing.priceOverridePaise == null ? '' : String(listing.priceOverridePaise / 100),
       isActive: listing.isActive,
-      condition: '',
-      batteryHealth: '',
+      condition: listing.condition || 'New',
+      batteryHealth:
+        listing.batteryHealth == null ? '100' : String(listing.batteryHealth),
+      cycleCount: listing.cycleCount == null ? '0' : String(listing.cycleCount),
       price: '',
-      status: 'available',
+      status: USED_STATUS_TO_FORM_STATUS[status] || status,
     }
   }
 
   return {
     ...base,
     quantity: '1',
-    priceOverride: '',
     isActive: true,
     condition: listing.condition || '',
     batteryHealth:
       listing.batteryHealth == null ? '' : String(listing.batteryHealth),
+    cycleCount: listing.cycleCount == null ? '' : String(listing.cycleCount),
     price: String(listing.pricePaise / 100),
-    status: listing.status,
+    status: USED_STATUS_TO_FORM_STATUS[listing.status] || 'available',
+  }
+}
+
+function productDetailsPayload(form) {
+  return {
+    brand: form.brand,
+    model: form.model.trim(),
+    name: form.name.trim(),
+    slug: form.slug.trim(),
+    basePricePaise: Math.round(Number(form.basePrice || 0) * 100),
+    description: form.description.trim(),
+    isActive: form.productActive,
+    images: form.images || [],
   }
 }
 
@@ -153,14 +250,8 @@ function productToPayload(form) {
   const basePrice = form.type === 'used' ? form.price : form.basePrice
 
   return {
-    brand: form.brand,
-    model: form.model.trim(),
-    name: form.name.trim(),
-    slug: form.slug.trim(),
+    ...productDetailsPayload(form),
     basePricePaise: Math.round(Number(basePrice || 0) * 100),
-    description: form.description.trim(),
-    isActive: form.productActive,
-    images: form.images || [],
   }
 }
 
@@ -170,10 +261,13 @@ function listingToPayload(form) {
       branch: form.branch,
       storage: form.storage.trim(),
       colour: form.colour.trim(),
+      condition: (form.condition || 'New').trim(),
+      batteryHealth: form.batteryHealth === '' ? 100 : Number(form.batteryHealth),
+      cycleCount: form.cycleCount === '' ? 0 : Number(form.cycleCount),
       quantity: Number(form.quantity || 0),
-      priceOverridePaise:
-        form.priceOverride === '' ? null : Math.round(Number(form.priceOverride) * 100),
-      isActive: form.isActive,
+      priceOverridePaise: null,
+      isActive: form.status === 'available',
+      status: FORM_STATUS_TO_USED_STATUS[form.status] || 'available',
     }
   }
 
@@ -183,8 +277,9 @@ function listingToPayload(form) {
     colour: form.colour.trim(),
     condition: form.condition.trim(),
     batteryHealth: form.batteryHealth === '' ? null : Number(form.batteryHealth),
+    cycleCount: form.cycleCount === '' ? null : Number(form.cycleCount),
     pricePaise: Math.round(Number(form.price || 0) * 100),
-    status: form.status,
+    status: FORM_STATUS_TO_USED_STATUS[form.status] || 'available',
   }
 }
 
@@ -209,6 +304,15 @@ function listingSearchText(listing) {
     .filter(Boolean)
     .join(' ')
     .toLowerCase()
+}
+
+function listingStatusLabel(listing) {
+  const value =
+    listing.kind === 'used'
+      ? USED_STATUS_TO_FORM_STATUS[listing.status] || 'available'
+      : listing.status || (listing.isActive ? 'available' : 'not_available')
+
+  return STATUS_OPTIONS.find((option) => option.value === value)?.label || value
 }
 
 function listingPrice(listing) {
@@ -341,23 +445,20 @@ export default function Admin() {
       return
     }
 
-    if (products.length === 0 && brands.length === 0) {
+    if (brands.length === 0) {
       setError('No brands found. Add a brand before creating a new product.')
       return
     }
-
-    const firstProduct = products[0]
 
     setError('')
     setEditing(null)
     setForm({
       ...emptyForm,
       type,
-      productMode: firstProduct ? 'existing' : 'new',
-      productId: firstProduct?.id || '',
+      productMode: 'new',
+      productId: '',
       brand: brands[0]?.name || '',
       branch: branches[0].id,
-      ...(firstProduct ? productFields(firstProduct) : {}),
     })
     setShowForm(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -379,45 +480,40 @@ export default function Admin() {
 
   function handleChange(event) {
     const { name, value, type, checked } = event.target
-    setForm((current) => ({
-      ...current,
-      [name]: type === 'checkbox' ? checked : value,
-    }))
-  }
+    const nextValue = type === 'checkbox' ? checked : value
 
-  function switchProductMode(mode) {
     setForm((current) => {
-      if (mode === 'new') {
-        return {
-          ...current,
-          productMode: 'new',
-          productId: '',
-          brand: brands[0]?.name || '',
-          model: '',
-          name: '',
-          slug: '',
-          basePrice: '',
-          description: '',
-          productActive: true,
-          images: [],
-          pendingImages: [],
+      if (name === 'brand') {
+        const wasApple = current.brand.trim().toLowerCase() === 'apple'
+        const isApple = nextValue.trim().toLowerCase() === 'apple'
+
+        if (
+          (isApple && !IPHONE_MODELS.includes(current.model)) ||
+          (!isApple && wasApple && IPHONE_MODELS.includes(current.model))
+        ) {
+          return { ...current, brand: nextValue, model: '' }
         }
       }
 
-      return {
-        ...current,
-        productMode: 'existing',
-        productId: current.productId || products[0]?.id || '',
-        images: [],
-        pendingImages: [],
-      }
+      return { ...current, [name]: nextValue }
     })
   }
 
-  function generateSlug() {
+  function switchPhoneType(type) {
+    if (editing && editing.kind !== type) {
+      const target = type === 'new' ? 'new' : 'used'
+      const confirmed = window.confirm(
+        `Change this listing from ${editing.kind} phone to ${target} phone?`
+      )
+      if (!confirmed) return
+    }
+
     setForm((current) => ({
       ...current,
-      slug: slugify(current.name || current.model),
+      type,
+      condition: type === 'new' ? 'New' : '',
+      batteryHealth: type === 'new' ? '100' : '',
+      cycleCount: type === 'new' ? '0' : '',
     }))
   }
 
@@ -447,13 +543,35 @@ export default function Admin() {
 
       if (!productId) throw new Error('Select a product or create a new one.')
 
+      if (editing) {
+        await updateAdminProduct(productId, productDetailsPayload(form))
+      }
+
       const payload = listingToPayload(form)
 
       if (editing) {
-        if (editing.kind === 'new') {
-          await updateInventoryItem(editing.id, payload)
+        if (editing.kind === form.type) {
+          if (editing.kind === 'new') {
+            await updateInventoryItem(editing.id, payload)
+          } else {
+            await updateUsedDevice(editing.id, payload)
+          }
+        } else if (form.type === 'new') {
+          const { inventoryItem } = await createInventoryItem(productId, payload)
+          try {
+            await deleteUsedDevice(editing.id)
+          } catch (err) {
+            await deleteInventoryItem(inventoryItem.id).catch(() => {})
+            throw err
+          }
         } else {
-          await updateUsedDevice(editing.id, payload)
+          const { usedDevice } = await createUsedDevice(productId, payload)
+          try {
+            await deleteInventoryItem(editing.id)
+          } catch (err) {
+            await deleteUsedDevice(usedDevice.id).catch(() => {})
+            throw err
+          }
         }
       } else if (form.type === 'new') {
         await createInventoryItem(productId, payload)
@@ -506,6 +624,20 @@ export default function Admin() {
   const editingProduct = products.find((product) => product.id === form.productId)
   const brandOptions = [...new Set(brands.map((brand) => brand.name).filter(Boolean))]
   if (form.brand && !brandOptions.includes(form.brand)) brandOptions.unshift(form.brand)
+
+  const isAppleBrand = form.brand.trim().toLowerCase() === 'apple'
+  const modelOptions = isAppleBrand ? [...IPHONE_MODELS] : []
+  if (form.model && !modelOptions.includes(form.model)) modelOptions.unshift(form.model)
+
+  const storageOptions = [...STORAGE_OPTIONS]
+  if (form.storage && !storageOptions.includes(form.storage)) {
+    storageOptions.unshift(form.storage)
+  }
+
+  const conditionOptions = [...CONDITION_OPTIONS]
+  if (form.condition && !conditionOptions.includes(form.condition)) {
+    conditionOptions.unshift(form.condition)
+  }
 
   return (
     <section className="mx-auto max-w-6xl px-5 pb-16 pt-8 sm:px-10">
@@ -562,193 +694,76 @@ export default function Admin() {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="mt-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6"
+          className="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm"
         >
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">
-                {editing ? `Edit ${editing.kind} phone` : 'Add phone'}
-              </h2>
-              <p className="mt-1 text-xs text-gray-500">
-                {form.type === 'new'
-                  ? 'New phone uses stock fields.'
-                  : 'Used phone also needs condition, battery, and status.'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={closeForm}
-              className="rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800"
-              aria-label="Close form"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          {!editing && (
-            <div className="mt-4 inline-flex rounded-full bg-gray-100 p-1">
-              {['new', 'used'].map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => setForm((current) => ({ ...current, type }))}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition ${
-                    form.type === type
-                      ? 'bg-white text-red-700 shadow-sm'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  {type} phone
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-5 rounded-xl border border-gray-100 p-3 sm:p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-gray-900">Product</h3>
-              {!editing && (
-                <div className="inline-flex rounded-full bg-gray-100 p-1">
-                  <button
-                    type="button"
-                    onClick={() => switchProductMode('existing')}
-                    className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
-                      form.productMode === 'existing'
-                        ? 'bg-white text-red-700 shadow-sm'
-                        : 'text-gray-600'
-                    }`}
-                  >
-                    Existing
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => switchProductMode('new')}
-                    className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
-                      form.productMode === 'new'
-                        ? 'bg-white text-red-700 shadow-sm'
-                        : 'text-gray-600'
-                    }`}
-                  >
-                    New product
-                  </button>
-                </div>
-              )}
+          <div className="border-b border-gray-100 bg-gray-50/80 p-4 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">
+                  {editing ? `Edit ${editing.kind} phone` : 'Add phone'}
+                </h2>
+                <p className="mt-1 text-xs text-gray-500">
+                  {editing
+                    ? 'Update listing details, price, status, and photos.'
+                    : 'Choose the phone type, fill in the details, and add photos.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeForm}
+                className="rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800"
+                aria-label="Close form"
+              >
+                <X className="h-5 w-5" />
+              </button>
             </div>
 
-            {editing ? (
-              <p className="mt-3 text-sm text-gray-700">
-                {editingProduct
-                  ? `${editingProduct.brand} ${editingProduct.model} - ${editingProduct.name}`
-                  : 'Product'}
-              </p>
-            ) : form.productMode === 'existing' ? (
-              <label className="mt-3 block text-xs font-semibold text-gray-600">
-                Product
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className={labelClass}>
+                Phone type
                 <select
-                  name="productId"
-                  value={form.productId}
-                  onChange={handleChange}
-                  required
-                  className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+                  name="type"
+                  value={form.type}
+                  onChange={(event) => switchPhoneType(event.target.value)}
+                  className={`${controlClass} capitalize`}
                 >
-                  <option value="">Select a product</option>
-                  {products.map((product) => (
-                    <option key={product.id} value={product.id}>
-                      {product.brand} {product.model} - {product.name}
+                  <option value="new">New phone</option>
+                  <option value="used">Used phone</option>
+                </select>
+              </label>
+
+              <label className={labelClass}>
+                Status
+                <select
+                  name="status"
+                  value={form.status}
+                  onChange={handleChange}
+                  className={controlClass}
+                >
+                  {STATUS_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
                     </option>
                   ))}
                 </select>
               </label>
-            ) : (
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                <label className="text-xs font-semibold text-gray-600">
-                  Brand
-                  <select
-                    name="brand"
-                    value={form.brand}
-                    onChange={handleChange}
-                    required
-                    className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                  >
-                    <option value="">Select a brand</option>
-                    {brandOptions.map((brand) => (
-                      <option key={brand} value={brand}>
-                        {brand}
-                      </option>
-                    ))}
-                  </select>
-                  {brandOptions.length === 0 && (
-                    <p className="mt-1 text-[11px] font-normal text-gray-500">
-                      Add a brand in Branches &amp; brands first.
-                    </p>
-                  )}
-                </label>
+            </div>
+          </div>
 
-                <label className="text-xs font-semibold text-gray-600">
-                  Model
-                  <input
-                    name="model"
-                    value={form.model}
-                    onChange={handleChange}
-                    placeholder="iPhone 15"
-                    required
-                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                  />
-                </label>
-
-                <label className="text-xs font-semibold text-gray-600">
-                  Display name
-                  <input
-                    name="name"
-                    value={form.name}
-                    onChange={handleChange}
-                    placeholder="iPhone 15 128 GB"
-                    required
-                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                  />
-                </label>
-
-                <div className="text-xs font-semibold text-gray-600 sm:col-span-2">
-                  Slug
-                  <div className="mt-1 flex gap-2">
-                    <input
-                      name="slug"
-                      value={form.slug}
-                      onChange={handleChange}
-                      placeholder="iphone-15-128-jaf-1016"
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                    />
-                    <button
-                      type="button"
-                      onClick={generateSlug}
-                      className="shrink-0 rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50"
-                    >
-                      Generate
-                    </button>
-                  </div>
-                  <p className="mt-1 text-[11px] font-normal text-gray-500">
-                    Leave blank to generate automatically.
+          <div className="space-y-4 p-4 sm:p-6">
+            <section className={sectionClass}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className={sectionTitleClass}>Product details</h3>
+                  <p className="mt-1 text-xs text-gray-500">
+                    {editing
+                      ? 'Changes update this shared product and all its listings.'
+                      : form.brand.trim().toLowerCase() === 'apple'
+                        ? 'Apple models use the iPhone model list below.'
+                        : 'Enter the model name for this brand.'}
                   </p>
                 </div>
-
-                {form.type === 'new' && (
-                  <label className="text-xs font-semibold text-gray-600">
-                    Base price (INR)
-                    <input
-                      name="basePrice"
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={form.basePrice}
-                      onChange={handleChange}
-                      placeholder="49900"
-                      required
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                    />
-                  </label>
-                )}
-
-                <label className="flex items-center gap-2 self-end rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-700">
+                <label className="flex shrink-0 items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700">
                   <input
                     name="productActive"
                     type="checkbox"
@@ -756,164 +771,259 @@ export default function Admin() {
                     onChange={handleChange}
                     className="h-4 w-4 accent-red-600"
                   />
-                  Visible in catalogue
-                </label>
-
-                <label className="text-xs font-semibold text-gray-600 sm:col-span-2">
-                  Description
-                  <textarea
-                    name="description"
-                    value={form.description}
-                    onChange={handleChange}
-                    rows={2}
-                    placeholder="Short product description"
-                    className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                  />
+                  Active
                 </label>
               </div>
-            )}
 
-            <div className="mt-4">
-              {form.productMode === 'new' ? (
-                <ProductImageManager
-                  images={form.images}
-                  pendingFiles={form.pendingImages}
-                  onImagesChange={(images) =>
-                    setForm((current) => ({ ...current, images }))
-                  }
-                  onPendingChange={(pendingImages) =>
-                    setForm((current) => ({ ...current, pendingImages }))
-                  }
-                  disabled={saving}
-                />
-              ) : editingProduct ? (
-                <ProductImageManager
-                  key={editingProduct.id}
-                  productId={editingProduct.id}
-                  images={editingProduct.images || []}
-                  onImagesChange={(images) => updateProductImages(editingProduct.id, images)}
-                  disabled={saving}
-                />
-              ) : null}
-            </div>
-          </div>
-
-          <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50/60 p-3 sm:p-4">
-            <h3 className="text-sm font-bold text-gray-900">
-              {form.type === 'new' ? 'New phone details' : 'Used phone details'}
-            </h3>
-
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-gray-600">
-                Branch
-                <select
-                  name="branch"
-                  value={form.branch}
-                  onChange={handleChange}
-                  required
-                  className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                >
-                  {branches.map((branch) => (
-                    <option key={branch.id} value={branch.id}>
-                      {branch.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="text-xs font-semibold text-gray-600">
-                Storage
-                <input
-                  name="storage"
-                  value={form.storage}
-                  onChange={handleChange}
-                  placeholder={form.type === 'new' ? '128GB' : '256GB'}
-                  required
-                  className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                />
-              </label>
-
-              <label className="text-xs font-semibold text-gray-600">
-                Colour
-                <input
-                  name="colour"
-                  value={form.colour}
-                  onChange={handleChange}
-                  placeholder={form.type === 'new' ? 'Blue' : 'Silver'}
-                  className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                />
-              </label>
-
-              {form.type === 'new' ? (
-                <>
-                  <label className="text-xs font-semibold text-gray-600">
-                    Quantity
-                    <input
-                      name="quantity"
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={form.quantity}
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <label className={labelClass}>
+                    Brand
+                    <select
+                      name="brand"
+                      value={form.brand}
                       onChange={handleChange}
                       required
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                    />
+                      className={controlClass}
+                    >
+                      <option value="">Select a brand</option>
+                      {brandOptions.map((brand) => (
+                        <option key={brand} value={brand}>
+                          {brand}
+                        </option>
+                      ))}
+                    </select>
+                    {brandOptions.length === 0 && (
+                      <p className="mt-1 text-[11px] font-normal text-gray-500">
+                        Add a brand in Branches &amp; brands first.
+                      </p>
+                    )}
                   </label>
 
-                  <label className="text-xs font-semibold text-gray-600">
-                    Price override (INR, optional)
-                    <input
-                      name="priceOverride"
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={form.priceOverride}
-                      onChange={handleChange}
-                      placeholder="Use product base price"
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                    />
-                  </label>
+                  {isAppleBrand ? (
+                    <label className={labelClass}>
+                      Model
+                      <select
+                        name="model"
+                        value={form.model}
+                        onChange={handleChange}
+                        required
+                        className={controlClass}
+                      >
+                        <option value="">Select iPhone model</option>
+                        {modelOptions.map((model) => (
+                          <option key={model} value={model}>
+                            {model}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : (
+                    <label className={labelClass}>
+                      Model
+                      <input
+                        name="model"
+                        value={form.model}
+                        onChange={handleChange}
+                        placeholder="Galaxy S24"
+                        required
+                        className={controlClass}
+                      />
+                    </label>
+                  )}
 
-                  <label className="flex items-center gap-2 self-end rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700">
+                  <label className={`${labelClass} sm:col-span-2`}>
+                    Display name
                     <input
-                      name="isActive"
-                      type="checkbox"
-                      checked={form.isActive}
+                      name="name"
+                      value={form.name}
                       onChange={handleChange}
-                      className="h-4 w-4 accent-red-600"
-                    />
-                    Visible in catalogue
-                  </label>
-                </>
-              ) : (
-                <>
-                  <label className="text-xs font-semibold text-gray-600">
-                    Condition
-                    <input
-                      name="condition"
-                      value={form.condition}
-                      onChange={handleChange}
-                      placeholder="Good"
+                      placeholder="iPhone 15 128 GB"
                       required
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+                      className={controlClass}
                     />
                   </label>
 
-                  <label className="text-xs font-semibold text-gray-600">
-                    Battery health (%)
-                    <input
-                      name="batteryHealth"
-                      type="number"
-                      min="0"
-                      max="100"
-                      value={form.batteryHealth}
+                  <label className={`${labelClass} sm:col-span-2`}>
+                    Description
+                    <textarea
+                      name="description"
+                      value={form.description}
                       onChange={handleChange}
-                      placeholder="89"
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+                      rows={3}
+                      placeholder="Short product description"
+                      className={controlClass}
                     />
                   </label>
+              </div>
 
-                  <label className="text-xs font-semibold text-gray-600">
+              <div className="mt-5 border-t border-gray-100 pt-4">
+                <h4 className={sectionTitleClass}>Photos</h4>
+                <p className="mt-1 text-xs text-gray-500">
+                  Add clear photos of the phone. The first image is used on cards.
+                </p>
+                <div className="mt-3">
+                  {form.productMode === 'new' ? (
+                    <ProductImageManager
+                      images={form.images}
+                      pendingFiles={form.pendingImages}
+                      onImagesChange={(images) =>
+                        setForm((current) => ({ ...current, images }))
+                      }
+                      onPendingChange={(pendingImages) =>
+                        setForm((current) => ({ ...current, pendingImages }))
+                      }
+                      disabled={saving}
+                    />
+                  ) : editingProduct ? (
+                    <ProductImageManager
+                      key={editingProduct.id}
+                      productId={editingProduct.id}
+                      images={form.images}
+                      onImagesChange={(images) => {
+                        updateProductImages(editingProduct.id, images)
+                        setForm((current) => ({ ...current, images }))
+                      }}
+                      disabled={saving}
+                    />
+                  ) : null}
+                </div>
+              </div>
+            </section>
+
+            <section className={sectionClass}>
+              <div>
+                <h3 className={sectionTitleClass}>Listing details</h3>
+                <p className="mt-1 text-xs text-gray-500">
+                  Stock and condition fields apply to the selected phone type.
+                </p>
+              </div>
+
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className={labelClass}>
+                  Branch
+                  <select
+                    name="branch"
+                    value={form.branch}
+                    onChange={handleChange}
+                    required
+                    className={controlClass}
+                  >
+                    {branches.map((branch) => (
+                      <option key={branch.id} value={branch.id}>
+                        {branch.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className={labelClass}>
+                  Storage
+                  <select
+                    name="storage"
+                    value={form.storage}
+                    onChange={handleChange}
+                    required
+                    className={controlClass}
+                  >
+                    <option value="">Select storage</option>
+                    {storageOptions.map((storage) => (
+                      <option key={storage} value={storage}>
+                        {storage}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className={labelClass}>
+                  Colour
+                  <input
+                    name="colour"
+                    value={form.colour}
+                    onChange={handleChange}
+                    placeholder="Blue"
+                    className={controlClass}
+                  />
+                </label>
+
+                <label className={labelClass}>
+                  Condition
+                  <select
+                    name="condition"
+                    value={form.condition}
+                    onChange={handleChange}
+                    required
+                    className={controlClass}
+                  >
+                    <option value="">Select condition</option>
+                    {conditionOptions.map((condition) => (
+                      <option key={condition} value={condition}>
+                        {condition}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className={labelClass}>
+                  Battery health (%)
+                  <input
+                    name="batteryHealth"
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={form.batteryHealth}
+                    onChange={handleChange}
+                    placeholder="100"
+                    className={controlClass}
+                  />
+                </label>
+
+                <label className={labelClass}>
+                  Cycle count
+                  <input
+                    name="cycleCount"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={form.cycleCount}
+                    onChange={handleChange}
+                    placeholder="0"
+                    className={controlClass}
+                  />
+                </label>
+
+                {form.type === 'new' ? (
+                  <>
+                    <label className={labelClass}>
+                      Base price (INR)
+                      <input
+                        name="basePrice"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={form.basePrice}
+                        onChange={handleChange}
+                        placeholder="49900"
+                        required
+                        className={controlClass}
+                      />
+                    </label>
+
+                    <label className={labelClass}>
+                      Stock quantity
+                      <input
+                        name="quantity"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={form.quantity}
+                        onChange={handleChange}
+                        required
+                        className={controlClass}
+                      />
+                    </label>
+                  </>
+                ) : (
+                  <label className={labelClass}>
                     Price (INR)
                     <input
                       name="price"
@@ -924,35 +1034,19 @@ export default function Admin() {
                       onChange={handleChange}
                       placeholder="149900"
                       required
-                      className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+                      className={controlClass}
                     />
                   </label>
-
-                  <label className="text-xs font-semibold text-gray-600">
-                    Status
-                    <select
-                      name="status"
-                      value={form.status}
-                      onChange={handleChange}
-                      className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
-                    >
-                      {USED_STATUSES.map((status) => (
-                        <option key={status} value={status}>
-                          {status}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </>
-              )}
-            </div>
+                )}
+              </div>
+            </section>
           </div>
 
-          <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <div className="flex flex-col gap-2 border-t border-gray-100 bg-gray-50/60 px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-full border border-gray-200 px-5 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+              className="rounded-full border border-gray-200 bg-white px-5 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
             >
               Cancel
             </button>
@@ -1106,27 +1200,19 @@ export default function Admin() {
                   <Detail label="Branch" value={listing.branch?.name} />
                   <Detail label="Storage" value={listing.storage} />
                   <Detail label="Colour" value={listing.colour} />
-                  {listing.kind === 'new' ? (
-                    <>
-                      <Detail label="Quantity" value={listing.quantity} />
-                      <Detail
-                        label="Visibility"
-                        value={listing.isActive ? 'Active' : 'Hidden'}
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <Detail label="Condition" value={listing.condition} />
-                      <Detail
-                        label="Battery"
-                        value={
-                          listing.batteryHealth == null
-                            ? ''
-                            : `${listing.batteryHealth}%`
-                        }
-                      />
-                      <Detail label="Status" value={listing.status} />
-                    </>
+                  <Detail label="Condition" value={listing.condition} />
+                  <Detail
+                    label="Battery"
+                    value={
+                      listing.batteryHealth == null
+                        ? ''
+                        : `${listing.batteryHealth}%`
+                    }
+                  />
+                  <Detail label="Cycles" value={listing.cycleCount} />
+                  <Detail label="Status" value={listingStatusLabel(listing)} />
+                  {listing.kind === 'new' && (
+                    <Detail label="Quantity" value={listing.quantity} />
                   )}
                 </div>
 

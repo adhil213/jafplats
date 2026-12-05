@@ -18,6 +18,12 @@ export function pickEnquiryBranch(availability = []) {
 
 export function buildEnquiryHref(item, branch = null) {
   const detailUrl = `${window.location.origin}/product/${item.productId}`
+  const condition =
+    item.listingType === 'used'
+      ? item.deviceCondition
+        ? `Pre-owned (${item.deviceCondition})`
+        : 'Pre-owned'
+      : item.deviceCondition || item.condition
   const lines = [
     "Hi JAF Planet, I'm enquiring about this product:",
     `Brand: ${item.brand}`,
@@ -25,8 +31,9 @@ export function buildEnquiryHref(item, branch = null) {
     `Product: ${item.name}`,
     item.storage ? `Storage: ${item.storage}` : null,
     item.colour ? `Colour: ${item.colour}` : null,
-    `Condition: ${item.condition}${item.deviceCondition ? ` (${item.deviceCondition})` : ''}`,
+    `Condition: ${condition}`,
     item.batteryHealth != null ? `Battery health: ${item.batteryHealth}%` : null,
+    item.cycleCount != null ? `Cycle count: ${item.cycleCount}` : null,
     `Price: ${formatPrice(item.pricePaise)}`,
     branch?.branch ? `Branch: ${branch.branch}` : null,
     `Detail page: ${detailUrl}`,
