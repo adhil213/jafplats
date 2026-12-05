@@ -1,17 +1,120 @@
 import { apiUrl } from './catalogue'
 
+let adminCsrfToken = ''
+
+export function setAdminCsrfToken(token) {
+  adminCsrfToken = typeof token === 'string' ? token : ''
+}
+
+function notifyUnauthorized() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('admin:unauthorized'))
+  }
+}
+
 async function request(path, options = {}) {
+  const { skipUnauthorizedEvent = false, ...fetchOptions } = options
+  const method = String(fetchOptions.method || 'GET').toUpperCase()
+  const headers = new Headers(fetchOptions.headers || {})
+  const body = fetchOptions.body
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
+
+  if (body !== undefined && !isFormData && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
+  if (adminCsrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    headers.set('X-CSRF-Token', adminCsrfToken)
+  }
+
   const res = await fetch(apiUrl(path), {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
+    ...fetchOptions,
+    credentials: 'include',
+    headers,
   })
   const data = await res.json().catch(() => null)
 
   if (!res.ok) {
-    throw new Error(data?.error || 'Request failed')
+    if (res.status === 401 && !skipUnauthorizedEvent) notifyUnauthorized()
+    const error = new Error(data?.error || 'Request failed')
+    error.status = res.status
+    throw error
   }
 
   return data
+}
+
+export async function loginAdmin(credentials) {
+  const data = await request('/admin/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+    skipUnauthorizedEvent: true,
+  })
+  setAdminCsrfToken(data?.csrfToken)
+  return data
+}
+
+export async function getAdminSession() {
+  const res = await fetch(apiUrl('/admin/auth/session'), { credentials: 'include' })
+  const data = await res.json().catch(() => null)
+
+  if (res.status === 401) return null
+  if (!res.ok) {
+    const error = new Error(data?.error || 'Could not verify the admin session')
+    error.status = res.status
+    throw error
+  }
+
+  setAdminCsrfToken(data?.csrfToken)
+  return data
+}
+
+export async function logoutAdmin() {
+  try {
+    return await request('/admin/auth/logout', {
+      method: 'POST',
+      skipUnauthorizedEvent: true,
+    })
+  } finally {
+    setAdminCsrfToken('')
+  }
+}
+
+export function changeAdminPassword(passwords) {
+  return request('/admin/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify(passwords),
+  })
+}
+
+export function getStaffAccounts() {
+  return request('/admin/staff')
+}
+
+export function createStaffAccount(staff) {
+  return request('/admin/staff', {
+    method: 'POST',
+    body: JSON.stringify(staff),
+  })
+}
+
+export function updateStaffAccount(id, changes) {
+  return request(`/admin/staff/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(changes),
+  })
+}
+
+export function resetStaffPassword(id, password) {
+  return request(`/admin/staff/${encodeURIComponent(id)}/reset-password`, {
+    method: 'POST',
+    body: JSON.stringify({ password }),
+  })
+}
+
+export function deleteStaffAccount(id) {
+  return request(`/admin/staff/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  })
 }
 
 let adminProductsRequest = null
@@ -149,15 +252,10 @@ export async function uploadImages(files) {
   const form = new FormData()
   for (const file of files) form.append('images', file)
 
-  const res = await fetch(apiUrl('/admin/uploads'), {
+  const data = await request('/admin/uploads', {
     method: 'POST',
     body: form,
   })
-  const data = await res.json().catch(() => null)
-
-  if (!res.ok) {
-    throw new Error(data?.error || 'Image upload failed')
-  }
 
   return data?.images || []
 }

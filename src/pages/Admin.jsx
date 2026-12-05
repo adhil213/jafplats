@@ -3,12 +3,15 @@ import { Link } from 'react-router-dom'
 import {
   ArrowLeft,
   Check,
+  KeyRound,
+  LogOut,
   Pencil,
   Plus,
   Search,
   Settings,
   Smartphone,
   Trash2,
+  Users,
   X,
 } from 'lucide-react'
 import {
@@ -29,8 +32,11 @@ import {
 } from '../api/admin'
 import { formatPrice } from '../api/catalogue'
 import { optimizedImage } from '../lib/images'
+import AdminChangePassword from '../components/admin/AdminChangePassword'
 import AdminSettings from '../components/admin/AdminSettings'
+import AdminStaff from '../components/admin/AdminStaff'
 import ProductImageManager from '../components/admin/ProductImageManager'
+import { useAdminAuth } from '../lib/adminAuthContext'
 import { useSeo } from '../lib/useSeo'
 const TYPE_FILTERS = ['all', 'new', 'used']
 const ADMIN_CACHE_KEY = 'jaf-admin-cache-v2'
@@ -344,6 +350,7 @@ function Detail({ label, value }) {
 }
 
 export default function Admin() {
+  const { user, isSuperAdmin, logout } = useAdminAuth()
   const [initialCache] = useState(readAdminCache)
   const [products, setProducts] = useState(() => initialCache?.products || [])
   const [branches, setBranches] = useState(() => initialCache?.branches || [])
@@ -352,6 +359,8 @@ export default function Admin() {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
+  const [showStaff, setShowStaff] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm)
@@ -414,6 +423,11 @@ export default function Admin() {
       active = false
     }
   }, [])
+
+  function handleLogout() {
+    localStorage.removeItem(ADMIN_CACHE_KEY)
+    void logout()
+  }
 
   const deferredSearch = useDeferredValue(search)
   const listings = useMemo(() => flattenProducts(products), [products])
@@ -653,18 +667,40 @@ export default function Admin() {
           <p className="text-xs font-semibold uppercase tracking-wide text-red-600">Admin</p>
           <h1 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">Phone inventory</h1>
           <p className="mt-1 text-sm text-gray-600">
-            Manage branches, brands, listings, and product photos in one place.
+            Signed in as <strong className="text-gray-800">{user?.username}</strong> (
+            {isSuperAdmin ? 'Super Admin' : 'Staff'}). Manage listings and product photos in one
+            place.
           </p>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-wrap gap-2">
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowSettings((current) => !current)}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
+            >
+              <Settings className="h-4 w-4" />
+              Branches & brands
+            </button>
+          )}
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowStaff((current) => !current)}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
+            >
+              <Users className="h-4 w-4" />
+              Staff accounts
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => setShowSettings((current) => !current)}
+            onClick={() => setShowPassword((current) => !current)}
             className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
           >
-            <Settings className="h-4 w-4" />
-            Branches & brands
+            <KeyRound className="h-4 w-4" />
+            Change password
           </button>
           <button
             type="button"
@@ -674,16 +710,28 @@ export default function Admin() {
             <Plus className="h-4 w-4" />
             Add phone
           </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
+          >
+            <LogOut className="h-4 w-4" />
+            Sign out
+          </button>
         </div>
       </div>
 
-      {showSettings && (
+      {showSettings && isSuperAdmin && (
         <AdminSettings
           branches={branches}
           brands={brands}
           onChanged={() => loadData({ silent: true })}
         />
       )}
+
+      {showStaff && isSuperAdmin && <AdminStaff />}
+
+      {showPassword && <AdminChangePassword username={user?.username} />}
 
       {error && (
         <div className="mt-5 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">

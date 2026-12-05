@@ -1,9 +1,12 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
+import { AdminAuthProvider } from './lib/adminAuth'
+import { useAdminAuth } from './lib/adminAuthContext'
 import Home from './pages/Home'
 
 const Admin = lazy(() => import('./pages/Admin'))
+const AdminLogin = lazy(() => import('./pages/AdminLogin'))
 const Catalogue = lazy(() => import('./pages/Catalogue'))
 const ProductDetail = lazy(() => import('./pages/ProductDetail'))
 
@@ -15,27 +18,47 @@ function ScrollToTop() {
   return null
 }
 
+function AdminGate() {
+  const { user, loading } = useAdminAuth()
+  const location = useLocation()
+
+  if (loading) {
+    return <div className="px-5 py-16 text-sm text-gray-500 sm:px-10">Checking sign-in...</div>
+  }
+
+  if (!user) {
+    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
+  }
+
+  return <Outlet />
+}
+
 function App() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-white to-red-100">
-      <div className="mx-auto w-full max-w-7xl">
-        <ScrollToTop />
-        <Navbar />
-        <Suspense
-          fallback={<div className="px-5 py-16 text-sm text-gray-500 sm:px-10">Loading...</div>}
-        >
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/products" element={<Catalogue />} />
-            <Route path="/iphone" element={<Catalogue routeBrand="apple" />} />
-            <Route path="/samsung" element={<Catalogue routeBrand="samsung" />} />
-            <Route path="/oneplus" element={<Catalogue routeBrand="oneplus" />} />
-            <Route path="/product/:id" element={<ProductDetail />} />
-            <Route path="/admin" element={<Admin />} />
-          </Routes>
-        </Suspense>
+    <AdminAuthProvider>
+      <div className="min-h-screen bg-gradient-to-br from-white via-white to-red-100">
+        <div className="mx-auto w-full max-w-7xl">
+          <ScrollToTop />
+          <Navbar />
+          <Suspense
+            fallback={<div className="px-5 py-16 text-sm text-gray-500 sm:px-10">Loading...</div>}
+          >
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/products" element={<Catalogue />} />
+              <Route path="/iphone" element={<Catalogue routeBrand="apple" />} />
+              <Route path="/samsung" element={<Catalogue routeBrand="samsung" />} />
+              <Route path="/oneplus" element={<Catalogue routeBrand="oneplus" />} />
+              <Route path="/product/:id" element={<ProductDetail />} />
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route element={<AdminGate />}>
+                <Route path="/admin" element={<Admin />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </div>
       </div>
-    </div>
+    </AdminAuthProvider>
   )
 }
 

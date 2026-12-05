@@ -1,20 +1,22 @@
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
+import { useAdminAuth } from '../lib/adminAuthContext'
 
 const logo = '/logo.webp'
 
-const navLinks = [
+const publicLinks = [
   { label: 'Home', to: '/' },
   { label: 'Products', to: '/products' },
   { label: 'iPhone', to: '/iphone' },
-  { label: 'Samsung', to: '/samsung' },
-  { label: 'OnePlus', to: '/oneplus' },
-  { label: 'Admin', to: '/admin' },
 ]
+
+const adminLink = { label: 'Admin', to: '/admin' }
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+  const { user, loading } = useAdminAuth()
+  const navLinks = !loading && user ? [...publicLinks, adminLink] : publicLinks
 
   const linkClass = ({ isActive }) =>
     `border-b-2 pb-1 text-sm font-medium transition ${
@@ -30,10 +32,10 @@ export default function Navbar() {
           <img
             src={logo}
             alt="JAF Planet - Switch on Happiness"
-            width={56}
-            height={56}
+            width={80}
+            height={80}
             decoding="async"
-            className="h-12 w-12 rounded-full object-cover sm:h-14 sm:w-14"
+            className="h-16 w-16 rounded-full object-cover sm:h-20 sm:w-20"
           />
         </NavLink>
 
