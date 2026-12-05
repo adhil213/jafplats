@@ -8,6 +8,7 @@ import {
   HardDrive,
   Hash,
   MapPin,
+  Maximize2,
   MessageCircle,
   Palette,
   RefreshCw,
@@ -15,6 +16,7 @@ import {
   Smartphone,
 } from 'lucide-react'
 import { formatPrice, getProductDetail } from '../api/catalogue'
+import ProductImageLightbox from '../components/ProductImageLightbox'
 import { optimizedImage } from '../lib/images'
 import { buildEnquiryHref, pickEnquiryBranch } from '../lib/whatsapp'
 import { useSeo } from '../lib/useSeo'
@@ -84,6 +86,8 @@ function ProductDetailView({ id }) {
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState('')
   const [activeImage, setActiveImage] = useState('')
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [previewIndex, setPreviewIndex] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -119,6 +123,20 @@ function ProductDetailView({ id }) {
     ]),
   ]
   const image = activeImage || images[0] || null
+
+  function openPreview(imageUrl) {
+    const foundIndex = images.indexOf(imageUrl)
+    setPreviewIndex(foundIndex >= 0 ? foundIndex : 0)
+    setPreviewOpen(true)
+  }
+
+  function changePreviewIndex(nextIndex) {
+    if (!images.length) return
+    const normalized = ((nextIndex % images.length) + images.length) % images.length
+    setPreviewIndex(normalized)
+    setActiveImage(images[normalized])
+  }
+
   const allAvailability = listings.flatMap((listing) => listing.availability ?? [])
   const topEnquiryBranch = pickEnquiryBranch(allAvailability)
   const topEnquiryListing =
@@ -207,16 +225,27 @@ function ProductDetailView({ id }) {
             <div>
               <div className="relative flex h-72 items-center justify-center overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm sm:h-96">
                 {image ? (
-                  <img
-                    src={optimizedImage(image, { width: 960 })}
-                    alt={product.name}
-                    decoding="async"
-                    fetchPriority="high"
-                    width="960"
-                    height="960"
-                    sizes="(min-width: 768px) 50vw, 100vw"
-                    className="h-full w-full object-contain p-6"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => openPreview(image)}
+                    className="group h-full w-full cursor-zoom-in"
+                    aria-label="Open image preview"
+                  >
+                    <img
+                      src={optimizedImage(image, { width: 960 })}
+                      alt={product.name}
+                      decoding="async"
+                      fetchPriority="high"
+                      width="960"
+                      height="960"
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      className="h-full w-full object-contain p-6"
+                    />
+                    <span className="pointer-events-none absolute bottom-4 right-4 inline-flex items-center gap-1 rounded-full bg-gray-900/75 px-2.5 py-1 text-[11px] font-semibold text-white opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
+                      <Maximize2 className="h-3 w-3" />
+                      Preview
+                    </span>
+                  </button>
                 ) : (
                   <div className="flex flex-col items-center gap-2 text-gray-300">
                     <Smartphone className="h-16 w-16" strokeWidth={1} />
@@ -312,6 +341,17 @@ function ProductDetailView({ id }) {
 
         </>
       ) : null}
+
+      {previewOpen && (
+        <ProductImageLightbox
+          images={images}
+          index={previewIndex}
+          open={previewOpen}
+          onClose={() => setPreviewOpen(false)}
+          onIndexChange={changePreviewIndex}
+          productName={product?.name || product?.model || 'Product'}
+        />
+      )}
     </section>
   )
 }

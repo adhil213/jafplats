@@ -45,11 +45,10 @@ export default function Home() {
 
           <h1 className="mt-5 text-4xl font-extrabold leading-tight text-gray-900 sm:text-5xl">
             Find your next phone with{' '}
-            <span className="text-red-600">live branch availability</span>.
+            <span className="text-red-600">JAF PLANET</span>
           </h1>
           <p className="mt-3 max-w-xl text-base text-gray-700">
-            Browse brand new and pre-owned phones, compare branches, and enquire directly on
-            WhatsApp.
+            Browse brand new and pre-owned phones and enquire directly.
           </p>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
