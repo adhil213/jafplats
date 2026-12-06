@@ -38,10 +38,10 @@ import AdminHomeFeatured from '../components/admin/AdminHomeFeatured'
 import AdminSettings from '../components/admin/AdminSettings'
 import AdminStaff from '../components/admin/AdminStaff'
 import ProductImageManager from '../components/admin/ProductImageManager'
+import { ADMIN_CACHE_KEY, clearAdminCache } from '../lib/adminCache'
 import { useAdminAuth } from '../lib/adminAuthContext'
 import { useSeo } from '../lib/useSeo'
 const TYPE_FILTERS = ['all', 'new', 'used']
-const ADMIN_CACHE_KEY = 'jaf-admin-cache-v2'
 
 const STATUS_OPTIONS = [
   { value: 'available', label: 'Available' },
@@ -428,8 +428,8 @@ export default function Admin() {
   }, [])
 
   function handleLogout() {
-    localStorage.removeItem(ADMIN_CACHE_KEY)
-    void logout()
+    clearAdminCache()
+    logout().catch(() => {})
   }
 
   const deferredSearch = useDeferredValue(search)

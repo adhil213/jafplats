@@ -5,6 +5,7 @@ import {
   logoutAdmin as requestLogout,
   setAdminCsrfToken,
 } from '../api/admin'
+import { clearAdminCache } from './adminCache'
 import { AdminAuthContext } from './adminAuthContext'
 
 export function AdminAuthProvider({ children }) {
@@ -12,6 +13,7 @@ export function AdminAuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   const clearSession = useCallback(() => {
+    clearAdminCache()
     setAdminCsrfToken('')
     setUser(null)
   }, [])
@@ -21,10 +23,15 @@ export function AdminAuthProvider({ children }) {
 
     getAdminSession()
       .then((session) => {
-        if (active) setUser(session?.user || null)
+        if (!active) return
+        if (session?.user) {
+          setUser(session.user)
+        } else {
+          clearSession()
+        }
       })
       .catch(() => {
-        if (active) setUser(null)
+        if (active) clearSession()
       })
       .finally(() => {
         if (active) setLoading(false)
