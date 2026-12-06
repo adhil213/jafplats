@@ -10,6 +10,7 @@ import {
   Search,
   Settings,
   Smartphone,
+  Star,
   Trash2,
   Users,
   X,
@@ -33,6 +34,7 @@ import {
 import { formatPrice } from '../api/catalogue'
 import { optimizedImage } from '../lib/images'
 import AdminChangePassword from '../components/admin/AdminChangePassword'
+import AdminHomeFeatured from '../components/admin/AdminHomeFeatured'
 import AdminSettings from '../components/admin/AdminSettings'
 import AdminStaff from '../components/admin/AdminStaff'
 import ProductImageManager from '../components/admin/ProductImageManager'
@@ -359,6 +361,7 @@ export default function Admin() {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
+  const [showHomeFeatured, setShowHomeFeatured] = useState(false)
   const [showStaff, setShowStaff] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showForm, setShowForm] = useState(false)
@@ -696,6 +699,14 @@ export default function Admin() {
           )}
           <button
             type="button"
+            onClick={() => setShowHomeFeatured((current) => !current)}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
+          >
+            <Star className="h-4 w-4" />
+            Home picks
+          </button>
+          <button
+            type="button"
             onClick={() => setShowPassword((current) => !current)}
             className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
           >
@@ -730,6 +741,8 @@ export default function Admin() {
       )}
 
       {showStaff && isSuperAdmin && <AdminStaff />}
+
+      {showHomeFeatured && <AdminHomeFeatured products={products} />}
 
       {showPassword && <AdminChangePassword username={user?.username} />}
 

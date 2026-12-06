@@ -121,6 +121,17 @@ let adminProductsRequest = null
 let adminBranchesRequest = null
 let adminBrandsRequest = null
 
+export function getAdminHomeFeatured() {
+  return request('/admin/home-featured')
+}
+
+export function updateAdminHomeFeatured(productIds) {
+  return request('/admin/home-featured', {
+    method: 'PUT',
+    body: JSON.stringify({ productIds }),
+  })
+}
+
 export function getAdminProducts() {
   if (!adminProductsRequest) {
     adminProductsRequest = request('/admin/products').finally(() => {

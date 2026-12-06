@@ -32,6 +32,16 @@ export async function getCatalogue(params = {}, { signal } = {}) {
   return data
 }
 
+export async function getFeaturedProducts({ signal } = {}) {
+  const res = await fetch(apiUrl('/featured-products'), { signal })
+  if (!res.ok) throw new Error('Failed to load featured products')
+  const data = await res.json()
+  if (!data || !Array.isArray(data.items)) {
+    throw new Error('Featured products API returned an unexpected response')
+  }
+  return data.items
+}
+
 export async function getProductDetail(id, { signal } = {}) {
   const res = await fetch(apiUrl(`/products/${encodeURIComponent(id)}`), { signal })
   if (res.status === 404) return null

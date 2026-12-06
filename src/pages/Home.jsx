@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Smartphone } from 'lucide-react'
-import { getCatalogue } from '../api/catalogue'
+import { getCatalogue, getFeaturedProducts } from '../api/catalogue'
 import ProductCard from '../components/catalogue/ProductCard'
 
 const categories = [
@@ -13,6 +13,7 @@ const categories = [
 
 export default function Home() {
   const [items, setItems] = useState([])
+  const [featuredItems, setFeaturedItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -28,6 +29,22 @@ export default function Home() {
       })
       .finally(() => {
         if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    const controller = new AbortController()
+    getFeaturedProducts({ signal: controller.signal })
+      .then((featured) => {
+        if (active) setFeaturedItems(featured)
+      })
+      .catch((err) => {
+        if (active && err.name !== 'AbortError') setFeaturedItems([])
       })
     return () => {
       active = false
@@ -85,6 +102,31 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {featuredItems.length > 0 && (
+        <section className="px-5 pb-2 pt-10 sm:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-red-600">Featured picks</p>
+              <h2 className="text-xl font-extrabold text-gray-900 sm:text-2xl">
+                Handpicked for you
+              </h2>
+            </div>
+            <Link
+              to="/products"
+              className="flex items-center gap-1 text-sm font-semibold text-red-600 hover:underline"
+            >
+              Browse all <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+            {featuredItems.map((item) => (
+              <ProductCard key={`featured-${item.id}`} item={item} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="px-5 pb-8 pt-10 sm:px-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
