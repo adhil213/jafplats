@@ -1,4 +1,5 @@
 import { formatPrice } from '../api/catalogue'
+import { isListingAvailable } from './listingStatus'
 
 export const DEFAULT_WHATSAPP_NUMBER = '7025211871'
 
@@ -12,11 +13,15 @@ export function toWhatsAppNumber(value) {
 }
 
 export function pickEnquiryBranch(availability = []) {
-  if (!availability.length) return null
-  return availability.find((entry) => entry.branchSlug === 'calicut') ?? availability[0]
+  const enquirable = availability.filter((entry) => isListingAvailable(entry))
+  if (!enquirable.length) return null
+  return enquirable.find((entry) => entry.branchSlug === 'calicut') ?? enquirable[0]
 }
 
 export function buildEnquiryHref(item, branch = null) {
+  if (!isListingAvailable(item)) return null
+  if (branch && !isListingAvailable(branch)) return null
+
   const detailUrl = `${window.location.origin}/product/${item.productId}`
   const condition =
     item.listingType === 'used'

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { BatteryFull, MessageCircle, Smartphone } from 'lucide-react'
 import { formatPrice } from '../../api/catalogue'
 import { optimizedImage } from '../../lib/images'
+import { listingStatus, listingStatusLabel } from '../../lib/listingStatus'
 import { buildEnquiryHref, pickEnquiryBranch } from '../../lib/whatsapp'
 import BranchAvailability from './BranchAvailability'
 
@@ -9,9 +10,17 @@ export default function ProductCard({ item }) {
   const navigate = useNavigate()
   const isUsed = item.listingType === 'used'
   const availability = item.availability ?? []
+  const status = listingStatus(item)
   const enquiryBranch = pickEnquiryBranch(availability)
+  const enquiryHref = enquiryBranch ? buildEnquiryHref(item, enquiryBranch) : null
   const distinctPrices = new Set(availability.map((entry) => entry.pricePaise))
   const showFrom = distinctPrices.size > 1
+  const closedLabel =
+    status === 'sold'
+      ? 'Sold — enquiry unavailable'
+      : status === 'reserved'
+        ? 'Booked — enquiry unavailable'
+        : 'Currently unavailable'
 
   function openDetail() {
     navigate(`/product/${item.productId}`)
@@ -44,7 +53,7 @@ export default function ProductCard({ item }) {
             width="480"
             height="480"
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="h-full w-full object-contain"
+            className={`h-full w-full object-contain ${status === 'sold' ? 'opacity-70' : ''}`}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-gray-300">
@@ -58,6 +67,15 @@ export default function ProductCard({ item }) {
         >
           {isUsed ? 'Used' : 'New'}
         </span>
+        {status !== 'available' && (
+          <span
+            className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white ${
+              status === 'sold' ? 'bg-gray-900' : 'bg-amber-600'
+            }`}
+          >
+            {listingStatusLabel(item)}
+          </span>
+        )}
       </div>
 
       <div className="mt-3 flex flex-1 flex-col">
@@ -87,16 +105,26 @@ export default function ProductCard({ item }) {
         <BranchAvailability availability={availability} />
 
         <div className="mt-auto pt-3">
-          <a
-            href={buildEnquiryHref(item, enquiryBranch)}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(event) => event.stopPropagation()}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
-          >
-            <MessageCircle className="h-3.5 w-3.5" />
-            Enquire Now
-          </a>
+          {enquiryHref ? (
+            <a
+              href={enquiryHref}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(event) => event.stopPropagation()}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              Enquire Now
+            </a>
+          ) : (
+            <div
+              onClick={(event) => event.stopPropagation()}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-500"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              {closedLabel}
+            </div>
+          )}
         </div>
       </div>
     </article>

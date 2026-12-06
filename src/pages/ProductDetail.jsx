@@ -18,6 +18,11 @@ import {
 import { formatPrice, getProductDetail } from '../api/catalogue'
 import ProductImageLightbox from '../components/ProductImageLightbox'
 import { optimizedImage } from '../lib/images'
+import {
+  isListingAvailable,
+  listingStatusLabel,
+  summarizeListingStatus,
+} from '../lib/listingStatus'
 import { buildEnquiryHref, pickEnquiryBranch } from '../lib/whatsapp'
 import { useSeo } from '../lib/useSeo'
 
@@ -114,7 +119,10 @@ function ProductDetailView({ id }) {
 
   const product = detail?.product
   const listings = detail?.listings ?? []
-  const prices = listings.map((listing) => listing.pricePaise).filter(Number.isFinite)
+  const productStatus = summarizeListingStatus(listings)
+  const availableListings = listings.filter((listing) => isListingAvailable(listing))
+  const pricedListings = availableListings.length ? availableListings : listings
+  const prices = pricedListings.map((listing) => listing.pricePaise).filter(Number.isFinite)
   const lowestPrice = prices.length ? Math.min(...prices) : null
   const images = [
     ...new Set([
@@ -139,10 +147,15 @@ function ProductDetailView({ id }) {
 
   const allAvailability = listings.flatMap((listing) => listing.availability ?? [])
   const topEnquiryBranch = pickEnquiryBranch(allAvailability)
-  const topEnquiryListing =
-    listings.find((listing) =>
-      (listing.availability ?? []).some((entry) => entry === topEnquiryBranch)
-    ) ?? listings[0]
+  const topEnquiryListing = topEnquiryBranch
+    ? listings.find((listing) =>
+        (listing.availability ?? []).some((entry) => entry === topEnquiryBranch)
+      )
+    : null
+  const enquiryHref =
+    topEnquiryListing && topEnquiryBranch
+      ? buildEnquiryHref(topEnquiryListing, topEnquiryBranch)
+      : null
 
   const storages = uniqueValues(listings.map((listing) => listing.storage))
   const colours = uniqueValues(listings.map((listing) => listing.colour))
@@ -150,7 +163,12 @@ function ProductDetailView({ id }) {
   const conditions = uniqueValues(listings.map(listingConditionLabel))
   const batteries = numberValues(listings.map((listing) => listing.batteryHealth))
   const cycles = numberValues(listings.map((listing) => listing.cycleCount))
-  const branches = uniqueValues(allAvailability.map((entry) => entry.branch))
+  const availableBranches = uniqueValues(
+    allAvailability.filter((entry) => isListingAvailable(entry)).map((entry) => entry.branch)
+  )
+  const branches = availableBranches.length
+    ? availableBranches
+    : uniqueValues(allAvailability.map((entry) => entry.branch))
 
   const specs = [
     { icon: Smartphone, label: 'Brand', value: product?.brand || '—' },
@@ -168,9 +186,12 @@ function ProductDetailView({ id }) {
     {
       icon: MapPin,
       label: 'Availability',
-      value: branches.length
-        ? `${branches.length} branch${branches.length === 1 ? '' : 'es'}`
-        : 'Not currently available',
+      value:
+        productStatus === 'available'
+          ? branches.length
+            ? `${branches.length} branch${branches.length === 1 ? '' : 'es'}`
+            : 'Not currently available'
+          : listingStatusLabel(productStatus),
     },
   ]
 
@@ -255,6 +276,15 @@ function ProductDetailView({ id }) {
                 <span className="absolute left-4 top-4 rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
                   {product.brand}
                 </span>
+                {productStatus !== 'available' && (
+                  <span
+                    className={`absolute right-4 top-4 rounded-full px-3 py-1 text-xs font-semibold text-white ${
+                      productStatus === 'sold' ? 'bg-gray-900' : 'bg-amber-600'
+                    }`}
+                  >
+                    {listingStatusLabel(productStatus)}
+                  </span>
+                )}
               </div>
 
               {images.length > 1 && (
@@ -300,9 +330,9 @@ function ProductDetailView({ id }) {
                 <p className="mt-5 text-sm leading-relaxed text-gray-600">{product.description}</p>
               )}
 
-              {topEnquiryListing && topEnquiryBranch && (
+              {enquiryHref ? (
                 <a
-                  href={buildEnquiryHref(topEnquiryListing, topEnquiryBranch)}
+                  href={enquiryHref}
                   target="_blank"
                   rel="noreferrer"
                   className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
@@ -310,6 +340,14 @@ function ProductDetailView({ id }) {
                   <MessageCircle className="h-4 w-4" />
                   Enquire on WhatsApp
                 </a>
+              ) : (
+                <p className="mt-6 rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 text-sm font-medium text-gray-600">
+                  {productStatus === 'sold'
+                    ? 'This product is sold. Enquiries are closed.'
+                    : productStatus === 'reserved'
+                      ? 'This product is currently booked. Enquiries are closed.'
+                      : 'This product is not currently available for enquiry.'}
+                </p>
               )}
             </div>
           </div>
