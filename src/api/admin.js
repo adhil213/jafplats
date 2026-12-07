@@ -13,7 +13,7 @@ function notifyUnauthorized() {
 }
 
 async function request(path, options = {}) {
-  const { skipUnauthorizedEvent = false, ...fetchOptions } = options
+  const { skipUnauthorizedEvent = false, _csrfRetry = false, ...fetchOptions } = options
   const method = String(fetchOptions.method || 'GET').toUpperCase()
   const headers = new Headers(fetchOptions.headers || {})
   const body = fetchOptions.body
@@ -35,6 +35,17 @@ async function request(path, options = {}) {
 
   if (!res.ok) {
     if (res.status === 401 && !skipUnauthorizedEvent) notifyUnauthorized()
+    const csrfMismatch =
+      res.status === 403 &&
+      !_csrfRetry &&
+      !['GET', 'HEAD', 'OPTIONS'].includes(method) &&
+      String(data?.error || '').toLowerCase().includes('security token')
+    if (csrfMismatch) {
+      const session = await getAdminSession().catch(() => null)
+      if (session?.csrfToken) {
+        return request(path, { ...options, _csrfRetry: true })
+      }
+    }
     const error = new Error(data?.error || 'Request failed')
     error.status = res.status
     throw error
