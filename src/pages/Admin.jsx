@@ -363,7 +363,10 @@ export default function Admin() {
   const [showSettings, setShowSettings] = useState(false)
   const [showHomeFeatured, setShowHomeFeatured] = useState(false)
   const [showStaff, setShowStaff] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
+  const [showPassword, setShowPassword] = useState(() => {
+    const params = new URLSearchParams(window.location.search)
+    return params.get('change-password') === '1'
+  })
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm)

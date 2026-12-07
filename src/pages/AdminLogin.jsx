@@ -30,6 +30,7 @@ export default function AdminLogin() {
     requestedPath !== '/admin/login'
       ? requestedPath
       : '/admin'
+  const mustChangePassword = destination.includes('change-password=1')
 
   if (!loading && user) {
     return <Navigate to={destination} replace />
@@ -81,6 +82,11 @@ export default function AdminLogin() {
         {error && (
           <div className="mt-5 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
             {error}
+          </div>
+        )}
+        {!error && mustChangePassword && (
+          <div className="mt-5 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            Your browser flagged the saved password. Sign in, then change your password now.
           </div>
         )}
 

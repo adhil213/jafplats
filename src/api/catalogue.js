@@ -1,5 +1,23 @@
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim()
-const API_BASE = (configuredApiBase || '/api').replace(/\/+$/, '')
+
+function resolveApiBase(configured) {
+  const fallback = '/api'
+  const base = (configured || fallback).replace(/\/+$/, '')
+  if (typeof window === 'undefined') return base
+
+  try {
+    const url = new URL(base, window.location.origin)
+    const isExternal = url.origin !== window.location.origin
+    const hasSameOriginProxy = window.location.hostname === 'jafplanett.vercel.app'
+    if (isExternal && hasSameOriginProxy) return fallback
+  } catch {
+    return fallback
+  }
+
+  return base
+}
+
+const API_BASE = resolveApiBase(configuredApiBase)
 
 export function apiUrl(path) {
   return `${API_BASE}${path}`
