@@ -1,9 +1,33 @@
 import { apiUrl } from './catalogue'
 
+const ADMIN_CSRF_STORAGE_KEY = 'jaf-admin-csrf-v1'
 let adminCsrfToken = ''
+
+function readStoredAdminCsrfToken() {
+  try {
+    return sessionStorage.getItem(ADMIN_CSRF_STORAGE_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
+function writeStoredAdminCsrfToken(token) {
+  try {
+    if (token) {
+      sessionStorage.setItem(ADMIN_CSRF_STORAGE_KEY, token)
+    } else {
+      sessionStorage.removeItem(ADMIN_CSRF_STORAGE_KEY)
+    }
+  } catch {
+    return
+  }
+}
+
+adminCsrfToken = readStoredAdminCsrfToken()
 
 export function setAdminCsrfToken(token) {
   adminCsrfToken = typeof token === 'string' ? token : ''
+  writeStoredAdminCsrfToken(adminCsrfToken)
 }
 
 function notifyUnauthorized() {
