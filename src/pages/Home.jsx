@@ -122,7 +122,7 @@ export default function Home() {
 
           <div className="mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-5">
             {featuredItems.map((item) => (
-              <div key={`featured-${item.id}`} className="w-[72vw] max-w-[280px] shrink-0 snap-start sm:w-auto sm:max-w-none sm:shrink">
+              <div key={`featured-${item.id}`} className="w-[44vw] min-w-[160px] max-w-[220px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none sm:shrink">
                 <ProductCard item={item} />
               </div>
             ))}
@@ -167,7 +167,7 @@ export default function Home() {
           ) : (
             <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-5">
               {items.map((item) => (
-                <div key={item.id} className="w-[72vw] max-w-[280px] shrink-0 snap-start sm:w-auto sm:max-w-none sm:shrink">
+                <div key={item.id} className="w-[44vw] min-w-[160px] max-w-[220px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none sm:shrink">
                   <ProductCard item={item} />
                 </div>
               ))}
