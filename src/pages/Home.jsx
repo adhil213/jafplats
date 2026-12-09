@@ -1,15 +1,41 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Smartphone } from 'lucide-react'
+import { ArrowRight, ImageIcon } from 'lucide-react'
 import { getCatalogue, getFeaturedProducts } from '../api/catalogue'
 import ProductCard from '../components/catalogue/ProductCard'
 
+
+const BANNER_IMAGE = 'Untitled Design.jpg.jpeg'
+
 const categories = [
-  { label: 'All Phones', to: '/products' },
-  { label: 'iPhone', to: '/iphone' },
-  { label: 'Samsung', to: '/samsung' },
-  { label: 'OnePlus', to: '/oneplus' },
+  { label: 'All Phones', to: '/products', image: 'Modern Smartphone Collection on White.png' },
+  { label: 'iPhone', to: '/iphone', image: 'Silver and Amber Smartphone Pair.png' },
+  { label: 'Samsung', to: '/samsung', image: 'Samsung-Style Smartphone Duo-3.png' },
+  { label: 'OnePlus', to: '/oneplus', image: 'OnePlus-Style Smartphone Pair-4.png' },
 ]
+
+function SectionHeader({ title, to, linkLabel }) {
+  return (
+    <div className="flex items-end justify-between">
+      <h2 className="text-xl font-extrabold tracking-tight text-neutral-950 sm:text-2xl">
+        {title}
+      </h2>
+      <Link to={to} className="text-sm font-semibold text-red-600 hover:underline">
+        {linkLabel}
+      </Link>
+    </div>
+  )
+}
+
+function ProductRow({ items, keyPrefix = '' }) {
+  return (
+    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+      {items.map((item) => (
+        <ProductCard key={`${keyPrefix}${item.id}`} item={item} />
+      ))}
+    </div>
+  )
+}
 
 export default function Home() {
   const [items, setItems] = useState([])
@@ -20,7 +46,7 @@ export default function Home() {
   useEffect(() => {
     let active = true
     const controller = new AbortController()
-    getCatalogue({ page: 1, pageSize: 5, sort: 'newest' }, { signal: controller.signal })
+    getCatalogue({ page: 1, pageSize: 6, sort: 'newest' }, { signal: controller.signal })
       .then((data) => {
         if (active) setItems(data.items)
       })
@@ -54,126 +80,113 @@ export default function Home() {
 
   return (
     <>
-      <section className="relative overflow-hidden px-5 pb-8 pt-6 sm:px-10">
-        <div className="pointer-events-none absolute -right-20 top-0 h-full w-2/3 rounded-l-[200px] bg-gradient-to-br from-red-100 to-red-200/60" />
+      {/* ---------------- BANNER ---------------- */}
+      <section className="px-4 pt-3 sm:px-10">
+        <div className="relative isolate flex min-h-[420px] flex-col justify-between overflow-hidden rounded-3xl bg-neutral-900 sm:min-h-[460px]">
+          {/* Background banner image */}
+          {BANNER_IMAGE ? (
+            <img
+              src={BANNER_IMAGE}
+              alt=""
+              className="absolute inset-0 -z-20 h-full w-full object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 -z-20 flex items-center justify-center bg-neutral-800 text-neutral-600">
+              <div className="flex flex-col items-center gap-2 text-xs">
+                <ImageIcon className="h-8 w-8" strokeWidth={1.5} />
+                Banner image goes here
+              </div>
+            </div>
+          )}
+          {/* Dark overlay so text stays readable */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/50 via-black/20 to-black/80" />
 
-        <div className="relative z-10 max-w-2xl">
-          
+          <div className="p-6 sm:p-10">
+            <p className="inline-block rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white">
+              JAF PLANET
+            </p>
+          </div>
 
-          <h1 className="mt-5 text-4xl font-extrabold leading-tight text-gray-900 sm:text-5xl">
-            Find your next phone with{' '}
-            <span className="text-red-600">JAF PLANET</span>
-          </h1>
-          <p className="mt-3 max-w-xl text-base text-gray-700">
-            Browse brand new and pre-owned phones and enquire directly.
-          </p>
-
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <div className="p-6 sm:p-10">
+            <h1 className="max-w-md text-4xl font-extrabold leading-[1.05] text-white sm:text-5xl">
+              Find your next phone
+            </h1>
+            <p className="mt-3 max-w-sm text-sm text-neutral-200">
+              Brand new and pre-owned phones. Browse and enquire directly.
+            </p>
             <Link
               to="/products"
-              className="flex items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-red-300 transition hover:bg-red-700"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-red-900/40 transition hover:bg-red-700"
             >
-              Browse all phones
+              Discover
               <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              to="/iphone"
-              className="flex items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-6 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-50"
-            >
-              Shop iPhones
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="px-5 sm:px-10">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      {/* ---------------- CATEGORY CIRCLES ---------------- */}
+      <section className="px-4 pt-6 sm:px-10">
+        <div className="grid grid-cols-4 gap-2 sm:gap-6">
           {categories.map((category) => (
             <Link
               key={category.to}
               to={category.to}
-              className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 bg-white p-3 transition hover:border-red-300 hover:shadow-sm"
+              className="group flex flex-col items-center gap-2"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-red-50 text-red-600">
-                <Smartphone className="h-6 w-6" strokeWidth={1.5} />
+              <div className="flex aspect-square w-full max-w-[96px] items-center justify-center overflow-hidden rounded-full border-2 border-neutral-200 bg-white transition group-hover:border-red-600">
+                {category.image ? (
+                  <img
+                    src={category.image}
+                    alt={category.label}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <ImageIcon className="h-6 w-6 text-neutral-300" strokeWidth={1.5} />
+                )}
               </div>
-              <span className="text-xs font-semibold text-gray-800">{category.label}</span>
+              <span className="text-center text-xs font-semibold text-neutral-900">
+                {category.label}
+              </span>
             </Link>
           ))}
         </div>
       </section>
 
+      {/* ---------------- FEATURED ---------------- */}
       {featuredItems.length > 0 && (
-        <section className="px-5 pb-2 pt-10 sm:px-10">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold text-red-600">Featured picks</p>
-              <h2 className="text-xl font-extrabold text-gray-900 sm:text-2xl">
-                Handpicked for you
-              </h2>
-            </div>
-            <Link
-              to="/products"
-              className="flex items-center gap-1 text-sm font-semibold text-red-600 hover:underline"
-            >
-              Browse all <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-5">
-            {featuredItems.map((item) => (
-              <div key={`featured-${item.id}`} className="w-[44vw] min-w-[160px] max-w-[220px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none sm:shrink">
-                <ProductCard item={item} />
-              </div>
-            ))}
-          </div>
+        <section className="px-4 pt-8 sm:px-10">
+          <SectionHeader title="Handpicked for you" to="/products" linkLabel="View all" />
+          <ProductRow items={featuredItems} keyPrefix="featured-" />
         </section>
       )}
 
-      <section className="px-5 pb-8 pt-10 sm:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold text-red-600">Latest arrivals</p>
-            <h2 className="text-xl font-extrabold text-gray-900 sm:text-2xl">Explore Our Collection</h2>
-          </div>
-          <Link
-            to="/products"
-            className="flex items-center gap-1 text-sm font-semibold text-red-600 hover:underline"
-          >
-            View All <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+      {/* ---------------- LATEST ---------------- */}
+      <section className="px-4 pb-24 pt-8 sm:px-10 sm:pb-10">
+        <SectionHeader title="Latest arrivals" to="/products" linkLabel="View all" />
 
-        <div className="mt-6">
-          {loading ? (
-            <p className="py-6 text-sm text-gray-500">Loading products...</p>
-          ) : error ? (
-            <p className="py-6 text-sm text-red-500">
-              Could not load products right now. Please try again.
+        {loading ? (
+          <p className="py-6 text-sm text-neutral-500">Loading products...</p>
+        ) : error ? (
+          <p className="py-6 text-sm text-red-600">
+            Could not load products right now. Please try again.
+          </p>
+        ) : items.length === 0 ? (
+          <div className="mt-4 rounded-2xl border border-neutral-200 bg-white p-8 text-center">
+            <p className="text-sm font-semibold text-neutral-950">No products listed yet</p>
+            <p className="mt-1 text-sm text-neutral-600">
+              Browse all products to see the latest available stock.
             </p>
-          ) : items.length === 0 ? (
-            <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
-              <p className="text-sm font-semibold text-gray-900">No products listed yet</p>
-              <p className="mt-1 text-sm text-gray-600">
-                Browse all products to see the latest available stock.
-              </p>
-              <Link
-                to="/products"
-                className="mt-4 inline-block rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700"
-              >
-                View products
-              </Link>
-            </div>
-          ) : (
-            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-5">
-              {items.map((item) => (
-                <div key={item.id} className="w-[44vw] min-w-[160px] max-w-[220px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none sm:shrink">
-                  <ProductCard item={item} />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+            <Link
+              to="/products"
+              className="mt-4 inline-block rounded-full bg-neutral-950 px-5 py-2 text-sm font-semibold text-white hover:bg-red-600"
+            >
+              View products
+            </Link>
+          </div>
+        ) : (
+          <ProductRow items={items} />
+        )}
       </section>
     </>
   )
