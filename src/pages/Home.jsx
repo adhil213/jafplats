@@ -29,9 +29,14 @@ function SectionHeader({ title, to, linkLabel }) {
 
 function ProductRow({ items, keyPrefix = '' }) {
   return (
-    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+    <div className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-5">
       {items.map((item) => (
-        <ProductCard key={`${keyPrefix}${item.id}`} item={item} />
+        <div
+          key={`${keyPrefix}${item.id}`}
+          className="w-[calc((100%-0.75rem)/2)] shrink-0 snap-start sm:w-auto sm:shrink"
+        >
+          <ProductCard item={item} />
+        </div>
       ))}
     </div>
   )
@@ -82,13 +87,13 @@ export default function Home() {
     <>
       {/* ---------------- BANNER ---------------- */}
       <section className="px-4 pt-3 sm:px-10">
-        <div className="relative isolate flex min-h-[420px] flex-col justify-between overflow-hidden rounded-3xl bg-neutral-900 sm:min-h-[460px]">
-          {/* Background banner image */}
+        <div className="relative isolate flex min-h-[220px] flex-col justify-between overflow-hidden rounded-3xl bg-neutral-900 sm:min-h-[460px]">
+          {/* On phones the crop is anchored to the right side of the banner. */}
           {BANNER_IMAGE ? (
             <img
               src={BANNER_IMAGE}
               alt=""
-              className="absolute inset-0 -z-20 h-full w-full object-cover"
+              className="absolute inset-0 -z-20 h-full w-full object-cover object-right sm:object-center"
             />
           ) : (
             <div className="absolute inset-0 -z-20 flex items-center justify-center bg-neutral-800 text-neutral-600">
@@ -98,25 +103,23 @@ export default function Home() {
               </div>
             </div>
           )}
-          {/* Dark overlay so text stays readable */}
-          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/50 via-black/20 to-black/80" />
+          {/* Darker from the left on phones so the right side of the banner stays visible. */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/30 to-transparent sm:bg-gradient-to-b sm:from-black/50 sm:via-black/20 sm:to-black/80" />
 
-          <div className="p-6 sm:p-10">
-            <p className="inline-block rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white">
-              JAF PLANET
-            </p>
+          <div className="p-4 sm:p-10">
+           
           </div>
 
-          <div className="p-6 sm:p-10">
-            <h1 className="max-w-md text-4xl font-extrabold leading-[1.05] text-white sm:text-5xl">
+          <div className="p-4 sm:p-10">
+            <h1 className="max-w-md text-2xl font-extrabold leading-[1.05] text-white sm:text-5xl">
               Find your next phone
             </h1>
-            <p className="mt-3 max-w-sm text-sm text-neutral-200">
+            <p className="mt-2 max-w-sm text-xs text-neutral-200 sm:mt-3 sm:text-sm">
               Brand new and pre-owned phones. Browse and enquire directly.
             </p>
             <Link
               to="/products"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-red-900/40 transition hover:bg-red-700"
+              className="mt-3 inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2 text-xs font-semibold text-white shadow-lg shadow-red-900/40 transition hover:bg-red-700 sm:mt-5 sm:px-6 sm:py-3 sm:text-sm"
             >
               Discover
               <ArrowRight className="h-4 w-4" />
