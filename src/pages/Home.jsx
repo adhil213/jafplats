@@ -86,7 +86,7 @@ export default function Home() {
   return (
     <>
       {/* ---------------- BANNER ---------------- */}
-      <section className="px-4 pt-3 sm:px-10">
+      <section className="px-4 pt-0 sm:px-10 sm:pt-3">
         <div className="relative isolate flex min-h-[220px] flex-col justify-between overflow-hidden rounded-3xl bg-neutral-900 sm:min-h-[460px]">
           {/* On phones the crop is anchored to the right side of the banner. */}
           {BANNER_IMAGE ? (
