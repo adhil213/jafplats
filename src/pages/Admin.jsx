@@ -708,14 +708,16 @@ export default function Admin() {
             <Star className="h-4 w-4" />
             Home picks
           </button>
-          <button
-            type="button"
-            onClick={() => setShowPassword((current) => !current)}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
-          >
-            <KeyRound className="h-4 w-4" />
-            Change password
-          </button>
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowPassword((current) => !current)}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
+            >
+              <KeyRound className="h-4 w-4" />
+              Change password
+            </button>
+          )}
           <button
             type="button"
             onClick={() => openCreate('new')}
@@ -747,7 +749,9 @@ export default function Admin() {
 
       {showHomeFeatured && <AdminHomeFeatured products={products} />}
 
-      {showPassword && <AdminChangePassword username={user?.username} />}
+      {showPassword && isSuperAdmin && (
+        <AdminChangePassword username={user?.username} />
+      )}
 
       {error && (
         <div className="mt-5 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">

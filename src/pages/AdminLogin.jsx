@@ -86,7 +86,7 @@ export default function AdminLogin() {
         )}
         {!error && mustChangePassword && (
           <div className="mt-5 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            Your browser flagged the saved password. Sign in, then change your password now.
+            Your browser flagged the saved password. Sign in as Super Admin to change it, or ask an admin to reset your staff password.
           </div>
         )}
 
