@@ -3,7 +3,7 @@ import { Menu, X } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAdminAuth } from '../lib/adminAuthContext'
 
-const logo = '/logo.webp'
+const logo = '/logo.png'
 
 const publicLinks = [
   { label: 'Home', to: '/' },
