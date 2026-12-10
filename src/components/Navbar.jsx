@@ -32,10 +32,10 @@ export default function Navbar() {
           <img
             src={logo}
             alt="JAF Planet - Switch on Happiness"
-            width={80}
-            height={80}
+            width={96}
+            height={96}
             decoding="async"
-            className="h-16 w-16 rounded-full object-cover sm:h-20 sm:w-20"
+            className="h-27 w-20 rounded-full object-cover sm:h-24 sm:w-24"
           />
         </NavLink>
 
