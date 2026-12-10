@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Building2, Check, Pencil, Plus, Tag, Trash2 } from 'lucide-react'
+import { Building2, Check, Pencil, Plus, Tag, Trash2, X } from 'lucide-react'
 import {
   createAdminBranch,
   createAdminBrand,
@@ -12,7 +12,7 @@ import {
 const emptyBranch = { id: '', name: '', whatsappNumber: '', active: true }
 const emptyBrand = { id: '', name: '', active: true }
 
-export default function AdminSettings({ branches, brands, onChanged }) {
+export default function AdminSettings({ branches, brands, onChanged, onClose }) {
   const [branchForm, setBranchForm] = useState(emptyBranch)
   const [brandForm, setBrandForm] = useState(emptyBrand)
   const [saving, setSaving] = useState('')
@@ -126,6 +126,16 @@ export default function AdminSettings({ branches, brands, onChanged }) {
               <h2 className="text-sm font-bold text-gray-900">Branches</h2>
               <p className="text-xs text-gray-500">Add a branch or update its WhatsApp number.</p>
             </div>
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="ml-auto rounded-full p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700"
+                aria-label="Close branches and brands"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
 
           <form onSubmit={submitBranch} className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -240,6 +250,16 @@ export default function AdminSettings({ branches, brands, onChanged }) {
               <h2 className="text-sm font-bold text-gray-900">Brands</h2>
               <p className="text-xs text-gray-500">Add a brand before creating products for it.</p>
             </div>
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="ml-auto rounded-full p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700"
+                aria-label="Close branches and brands"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
 
           <form onSubmit={submitBrand} className="mt-4 grid gap-3 sm:grid-cols-2">

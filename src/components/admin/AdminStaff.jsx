@@ -22,7 +22,7 @@ function formatDate(value) {
   })
 }
 
-export default function AdminStaff() {
+export default function AdminStaff({ onClose }) {
   const [items, setItems] = useState([])
   const [username, setUsername] = useState('')
   const [loading, setLoading] = useState(true)
@@ -158,6 +158,16 @@ export default function AdminStaff() {
             Create staff logins and control who can manage the phone inventory.
           </p>
         </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="self-end rounded-full p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700 sm:self-start"
+            aria-label="Close staff accounts"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       {error && (

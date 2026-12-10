@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KeyRound } from 'lucide-react'
+import { KeyRound, X } from 'lucide-react'
 import { changeAdminPassword } from '../../api/admin'
 
 const emptyForm = { currentPassword: '', newPassword: '', confirmPassword: '' }
@@ -7,7 +7,7 @@ const labelClass = 'text-xs font-semibold text-gray-600'
 const controlClass =
   'mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal text-gray-900 outline-none transition focus:border-red-400 focus:ring-2 focus:ring-red-100'
 
-export default function AdminChangePassword({ username }) {
+export default function AdminChangePassword({ username, onClose }) {
   const [form, setForm] = useState(emptyForm)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -48,17 +48,29 @@ export default function AdminChangePassword({ username }) {
 
   return (
     <section className="mt-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
-      <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
-          <KeyRound className="h-5 w-5" />
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+            <KeyRound className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-gray-900">Change account password</h2>
+            <p className="mt-1 text-sm text-gray-600">
+              Update the password for <strong className="text-gray-800">{username}</strong>. Other
+              signed-in sessions will be signed out.
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-lg font-bold text-gray-900">Change account password</h2>
-          <p className="mt-1 text-sm text-gray-600">
-            Update the password for <strong className="text-gray-800">{username}</strong>. Other
-            signed-in sessions will be signed out.
-          </p>
-        </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700"
+            aria-label="Close change password"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       {error && (

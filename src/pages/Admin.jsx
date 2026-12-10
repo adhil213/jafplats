@@ -742,15 +742,19 @@ export default function Admin() {
           branches={branches}
           brands={brands}
           onChanged={() => loadData({ silent: true })}
+          onClose={() => setShowSettings(false)}
         />
       )}
 
-      {showStaff && isSuperAdmin && <AdminStaff />}
+      {showStaff && isSuperAdmin && <AdminStaff onClose={() => setShowStaff(false)} />}
 
       {showHomeFeatured && <AdminHomeFeatured products={products} />}
 
       {showPassword && isSuperAdmin && (
-        <AdminChangePassword username={user?.username} />
+        <AdminChangePassword
+          username={user?.username}
+          onClose={() => setShowPassword(false)}
+        />
       )}
 
       {error && (
