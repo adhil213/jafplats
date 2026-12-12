@@ -14,12 +14,20 @@ const categories = [
   { label: 'OnePlus', to: '/oneplus', image: 'OnePlus-Style Smartphone Pair-4.png' },
 ]
 
-function SectionHeader({ title, to, linkLabel }) {
+function SectionHeader({ title, to, linkLabel, showHint = false }) {
   return (
     <div className="flex items-end justify-between">
-      <h2 className="text-xl font-extrabold tracking-tight text-neutral-950 sm:text-2xl">
-        {title}
-      </h2>
+      <div>
+        <h2 className="text-xl font-extrabold tracking-tight text-neutral-950 sm:text-2xl">
+          {title}
+        </h2>
+        {showHint && (
+          <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-neutral-500 sm:hidden">
+            Swipe to see more
+            <ArrowRight className="h-3 w-3" />
+          </p>
+        )}
+      </div>
       <Link to={to} className="text-sm font-semibold text-red-600 hover:underline">
         {linkLabel}
       </Link>
@@ -159,14 +167,19 @@ export default function Home() {
       {/* ---------------- FEATURED ---------------- */}
       {featuredItems.length > 0 && (
         <section className="px-4 pt-8 sm:px-10">
-          <SectionHeader title="Handpicked for you" to="/products" linkLabel="View all" />
+          <SectionHeader
+            title="Handpicked for you"
+            to="/products"
+            linkLabel="View all"
+            showHint
+          />
           <ProductRow items={featuredItems} keyPrefix="featured-" />
         </section>
       )}
 
       {/* ---------------- LATEST ---------------- */}
       <section className="px-4 pb-24 pt-8 sm:px-10 sm:pb-10">
-        <SectionHeader title="Latest arrivals" to="/products" linkLabel="View all" />
+        <SectionHeader title="Latest arrivals" to="/products" linkLabel="View all" showHint />
 
         {loading ? (
           <p className="py-6 text-sm text-neutral-500">Loading products...</p>

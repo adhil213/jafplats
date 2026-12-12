@@ -7,6 +7,7 @@ import {
   LogOut,
   Pencil,
   Plus,
+  RefreshCw,
   Search,
   Settings,
   Smartphone,
@@ -314,12 +315,15 @@ function listingSearchText(listing) {
     .toLowerCase()
 }
 
-function listingStatusLabel(listing) {
-  const value =
-    listing.kind === 'used'
-      ? USED_STATUS_TO_FORM_STATUS[listing.status] || 'available'
-      : listing.status || (listing.isActive ? 'available' : 'not_available')
+function listingStatusValue(listing) {
+  return listing.kind === 'used'
+    ? USED_STATUS_TO_FORM_STATUS[listing.status] || 'available'
+    : USED_STATUS_TO_FORM_STATUS[listing.status] ||
+        (listing.isActive ? 'available' : 'not_available')
+}
 
+function listingStatusLabel(listing) {
+  const value = listingStatusValue(listing)
   return STATUS_OPTIONS.find((option) => option.value === value)?.label || value
 }
 
@@ -351,6 +355,65 @@ function Detail({ label, value }) {
   )
 }
 
+function QuickStatusAction({ listing, busy, onChange }) {
+  const [open, setOpen] = useState(false)
+  const currentStatus = listingStatusValue(listing)
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        disabled={busy}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Change status for ${listing.product.model}`}
+        className="inline-flex items-center gap-1 rounded-full border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} />
+        {busy ? 'Saving' : 'Status'}
+      </button>
+
+      {open && (
+        <>
+          <button
+            type="button"
+            aria-hidden="true"
+            tabIndex={-1}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-10 cursor-default"
+          />
+          <div
+            role="menu"
+            className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-gray-200 bg-white p-1 shadow-lg"
+          >
+            {STATUS_OPTIONS.map((option) => {
+              const isActive = option.value === currentStatus
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false)
+                    if (!isActive) onChange(option.value)
+                  }}
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition hover:bg-gray-50 ${
+                    isActive ? 'text-red-700' : 'text-gray-700'
+                  }`}
+                >
+                  {option.label}
+                  {isActive && <Check className="h-3.5 w-3.5" />}
+                </button>
+              )
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 export default function Admin() {
   const { user, isSuperAdmin, logout } = useAdminAuth()
   const [initialCache] = useState(readAdminCache)
@@ -360,6 +423,7 @@ export default function Admin() {
   const [loading, setLoading] = useState(() => !initialCache)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [statusSavingId, setStatusSavingId] = useState('')
   const [showSettings, setShowSettings] = useState(false)
   const [showHomeFeatured, setShowHomeFeatured] = useState(false)
   const [showStaff, setShowStaff] = useState(false)
@@ -638,6 +702,28 @@ export default function Admin() {
       await loadData({ silent: true })
     } catch (err) {
       setError(err.message)
+    }
+  }
+
+  async function handleQuickStatus(listing, nextStatus) {
+    setError('')
+    setStatusSavingId(listing.id)
+
+    try {
+      const status = FORM_STATUS_TO_USED_STATUS[nextStatus] || 'available'
+      if (listing.kind === 'new') {
+        await updateInventoryItem(listing.id, {
+          status,
+          isActive: nextStatus === 'available',
+        })
+      } else {
+        await updateUsedDevice(listing.id, { status })
+      }
+      await loadData({ silent: true })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setStatusSavingId('')
     }
   }
 
@@ -1257,6 +1343,11 @@ export default function Admin() {
                     >
                       <Pencil className="h-3.5 w-3.5" /> Edit
                     </button>
+                    <QuickStatusAction
+                      listing={listing}
+                      busy={statusSavingId === listing.id}
+                      onChange={(nextStatus) => handleQuickStatus(listing, nextStatus)}
+                    />
                     <button
                       type="button"
                       onClick={() => handleDelete(listing)}

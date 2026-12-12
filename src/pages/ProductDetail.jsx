@@ -11,6 +11,7 @@ import {
   Maximize2,
   MessageCircle,
   Palette,
+  Phone,
   RefreshCw,
   ShieldCheck,
   Smartphone,
@@ -62,6 +63,21 @@ function listingConditionLabel(listing) {
     return listing.deviceCondition || listing.condition || 'Pre-owned'
   }
   return listing.deviceCondition || listing.condition || 'Brand new'
+}
+
+function formatPhoneNumber(value) {
+  const digits = String(value ?? '').replace(/\D/g, '')
+  if (digits.length === 10) return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`
+  }
+  return String(value ?? '')
+}
+
+function phoneHref(value) {
+  const digits = String(value ?? '').replace(/\D/g, '')
+  if (!digits) return ''
+  return `tel:${digits.length === 10 ? `+91${digits}` : `+${digits}`}`
 }
 
 function SpecTile({ icon: Icon, label, value }) {
@@ -169,6 +185,17 @@ function ProductDetailView({ id }) {
   const branches = availableBranches.length
     ? availableBranches
     : uniqueValues(allAvailability.map((entry) => entry.branch))
+
+  const branchContacts = allAvailability
+    .filter((entry) => isListingAvailable(entry) && entry.branch)
+    .reduce((result, entry) => {
+      const key = entry.branchSlug || entry.branch
+      if (result.seen.has(key)) return result
+      result.seen.add(key)
+      result.items.push({ name: entry.branch, phone: entry.whatsappNumber || '' })
+      return result
+    }, { seen: new Set(), items: [] })
+    .items.sort((left, right) => left.name.localeCompare(right.name))
 
   const specs = [
     { icon: Smartphone, label: 'Brand', value: product?.brand || '—' },
@@ -375,6 +402,49 @@ function ProductDetailView({ id }) {
                 <SpecTile key={spec.label} {...spec} />
               ))}
             </div>
+
+            {branchContacts.length > 0 && (
+              <div className="mt-5 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                    <MapPin className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-bold text-gray-900">Availability by branch</h3>
+                    <p className="text-xs text-gray-500">
+                      Call the branch to confirm stock before visiting.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {branchContacts.map((branch) => (
+                    <div
+                      key={branch.name}
+                      className="flex flex-col gap-1.5 rounded-xl bg-gray-50 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <p className="flex min-w-0 items-center gap-2 text-sm font-semibold text-gray-900">
+                        <MapPin className="h-4 w-4 shrink-0 text-red-600" />
+                        <span className="truncate">{branch.name}</span>
+                      </p>
+                      {branch.phone ? (
+                        <a
+                          href={phoneHref(branch.phone)}
+                          className="inline-flex shrink-0 items-center gap-1.5 pl-6 text-xs font-semibold text-red-600 hover:underline sm:pl-0"
+                        >
+                          <Phone className="h-3.5 w-3.5" />
+                          {formatPhoneNumber(branch.phone)}
+                        </a>
+                      ) : (
+                        <span className="pl-6 text-xs text-gray-500 sm:pl-0">
+                          Contact unavailable
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
         </>
