@@ -126,10 +126,10 @@ export default function AdminSettings({ branches, brands, onChanged, onClose }) 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-700">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700">
               <Building2 className="h-4 w-4" />
             </span>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-sm font-bold text-gray-900">Branches</h2>
               <p className="text-xs text-gray-500">
                 Add a branch, contact number, and Google Maps location.
@@ -139,7 +139,7 @@ export default function AdminSettings({ branches, brands, onChanged, onClose }) 
               <button
                 type="button"
                 onClick={onClose}
-                className="ml-auto rounded-full p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700"
+                className="ml-auto shrink-0 rounded-full p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700"
                 aria-label="Close branches and brands"
               >
                 <X className="h-4 w-4" />
@@ -281,10 +281,10 @@ export default function AdminSettings({ branches, brands, onChanged, onClose }) 
 
         <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-700">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700">
               <Tag className="h-4 w-4" />
             </span>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-sm font-bold text-gray-900">Brands</h2>
               <p className="text-xs text-gray-500">Add a brand before creating products for it.</p>
             </div>
@@ -292,7 +292,7 @@ export default function AdminSettings({ branches, brands, onChanged, onClose }) 
               <button
                 type="button"
                 onClick={onClose}
-                className="ml-auto rounded-full p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700"
+                className="ml-auto shrink-0 rounded-full p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700"
                 aria-label="Close branches and brands"
               >
                 <X className="h-4 w-4" />

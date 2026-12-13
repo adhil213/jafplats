@@ -246,9 +246,9 @@ export default function AdminStaff({ onClose }) {
             className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4"
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-bold text-gray-900">{staff.username}</p>
+                  <p className="break-all font-bold text-gray-900">{staff.username}</p>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
                       staff.isActive

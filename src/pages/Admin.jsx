@@ -130,6 +130,10 @@ const controlClass =
   'mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal text-gray-900 outline-none transition focus:border-red-400 focus:ring-2 focus:ring-red-100'
 const sectionClass = 'rounded-2xl border border-gray-100 bg-white p-4 sm:p-5'
 const sectionTitleClass = 'text-sm font-bold text-gray-900'
+const actionClass =
+  'inline-flex w-full min-w-0 items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-2.5 py-2 text-[11px] font-semibold leading-tight text-gray-700 transition hover:border-red-200 hover:text-red-700 sm:w-auto sm:px-5 sm:py-2.5 sm:text-sm'
+const primaryActionClass =
+  'inline-flex w-full min-w-0 items-center justify-center gap-2 rounded-full bg-red-600 px-2.5 py-2 text-[11px] font-semibold leading-tight text-white transition hover:bg-red-700 sm:w-auto sm:px-5 sm:py-2.5 sm:text-sm'
 
 function readAdminCache() {
   try {
@@ -348,9 +352,9 @@ function Detail({ label, value }) {
   if (value === undefined || value === null || value === '') return null
 
   return (
-    <div>
+    <div className="min-w-0">
       <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{label}</p>
-      <p className="mt-0.5 font-semibold text-gray-700">{value}</p>
+      <p className="mt-0.5 break-words font-semibold text-gray-700">{value}</p>
     </div>
   )
 }
@@ -385,7 +389,7 @@ function QuickStatusAction({ listing, busy, onChange }) {
           />
           <div
             role="menu"
-            className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-gray-200 bg-white p-1 shadow-lg"
+            className="absolute left-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-gray-200 bg-white p-1 shadow-lg sm:left-auto sm:right-0"
           >
             {STATUS_OPTIONS.map((option) => {
               const isActive = option.value === currentStatus
@@ -765,59 +769,59 @@ export default function Admin() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {isSuperAdmin && (
             <button
               type="button"
               onClick={() => setShowSettings((current) => !current)}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
+              className={actionClass}
             >
-              <Settings className="h-4 w-4" />
-              Branches & brands
+              <Settings className="h-4 w-4 shrink-0" />
+              Branches &amp; brands
             </button>
           )}
           {isSuperAdmin && (
             <button
               type="button"
               onClick={() => setShowStaff((current) => !current)}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
+              className={actionClass}
             >
-              <Users className="h-4 w-4" />
+              <Users className="h-4 w-4 shrink-0" />
               Staff accounts
             </button>
           )}
           <button
             type="button"
             onClick={() => setShowHomeFeatured((current) => !current)}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
+            className={actionClass}
           >
-            <Star className="h-4 w-4" />
+            <Star className="h-4 w-4 shrink-0" />
             Home picks
           </button>
           {isSuperAdmin && (
             <button
               type="button"
               onClick={() => setShowPassword((current) => !current)}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
+              className={actionClass}
             >
-              <KeyRound className="h-4 w-4" />
+              <KeyRound className="h-4 w-4 shrink-0" />
               Change password
             </button>
           )}
           <button
             type="button"
             onClick={() => openCreate('new')}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+            className={primaryActionClass}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 shrink-0" />
             Add phone
           </button>
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
+            className={actionClass}
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-4 w-4 shrink-0" />
             Sign out
           </button>
         </div>
@@ -1221,13 +1225,13 @@ export default function Admin() {
       )}
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex w-fit rounded-full bg-gray-100 p-1">
+        <div className="flex w-full justify-center rounded-full bg-gray-100 p-1 sm:inline-flex sm:w-fit">
           {TYPE_FILTERS.map((type) => (
             <button
               key={type}
               type="button"
               onClick={() => setTypeFilter(type)}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition ${
+              className={`flex-1 rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition sm:flex-none ${
                 typeFilter === type
                   ? 'bg-white text-red-700 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
@@ -1252,7 +1256,7 @@ export default function Admin() {
           <select
             value={branchFilter}
             onChange={(event) => setBranchFilter(event.target.value)}
-            className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+            className="w-full rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100 sm:w-auto"
           >
             <option value="all">All branches</option>
             {branches.map((branch) => (
@@ -1290,52 +1294,54 @@ export default function Admin() {
                 key={`${listing.kind}-${listing.id}`}
                 className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
               >
-                <div className="flex items-start gap-3">
-                  <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full ${
-                      listing.kind === 'new'
-                        ? 'bg-red-50 text-red-700'
-                        : 'bg-amber-50 text-amber-700'
-                    }`}
-                  >
-                    {image ? (
-                      <img
-                        src={optimizedImage(image, { width: 96 })}
-                        alt={`${listing.product.brand} ${listing.product.model}`}
-                        loading="lazy"
-                        decoding="async"
-                        width="96"
-                        height="96"
-                        className="h-full w-full object-contain p-1"
-                      />
-                    ) : (
-                      <Smartphone className="h-6 w-6" strokeWidth={1.5} />
-                    )}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                          listing.kind === 'new'
-                            ? 'bg-red-100 text-red-700'
-                            : 'bg-amber-100 text-amber-700'
-                        }`}
-                      >
-                        {listing.kind}
-                      </span>
-                      <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
-                        {listing.product.brand}
-                      </span>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <div
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full ${
+                        listing.kind === 'new'
+                          ? 'bg-red-50 text-red-700'
+                          : 'bg-amber-50 text-amber-700'
+                      }`}
+                    >
+                      {image ? (
+                        <img
+                          src={optimizedImage(image, { width: 96 })}
+                          alt={`${listing.product.brand} ${listing.product.model}`}
+                          loading="lazy"
+                          decoding="async"
+                          width="96"
+                          height="96"
+                          className="h-full w-full object-contain p-1"
+                        />
+                      ) : (
+                        <Smartphone className="h-6 w-6" strokeWidth={1.5} />
+                      )}
                     </div>
 
-                    <h2 className="mt-1 truncate text-sm font-bold text-gray-900">
-                      {listing.product.model}
-                    </h2>
-                    <p className="truncate text-xs text-gray-500">{listing.product.name}</p>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                            listing.kind === 'new'
+                              ? 'bg-red-100 text-red-700'
+                              : 'bg-amber-100 text-amber-700'
+                          }`}
+                        >
+                          {listing.kind}
+                        </span>
+                        <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                          {listing.product.brand}
+                        </span>
+                      </div>
+
+                      <h2 className="mt-1 truncate text-sm font-bold text-gray-900">
+                        {listing.product.model}
+                      </h2>
+                      <p className="truncate text-xs text-gray-500">{listing.product.name}</p>
+                    </div>
                   </div>
 
-                  <div className="flex shrink-0 gap-1">
+                  <div className="flex flex-wrap items-center gap-1 sm:shrink-0 sm:justify-end">
                     <button
                       type="button"
                       onClick={() => openEdit(listing)}

@@ -132,11 +132,11 @@ export default function AdminHomeFeatured({ products = [] }) {
   return (
     <section className="mt-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-700">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700">
             <Star className="h-4 w-4" />
           </span>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-sm font-bold text-gray-900">Home picks</h2>
             <p className="text-xs text-gray-500">
               Choose up to {MAX_FEATURED} products to feature on the home page.
