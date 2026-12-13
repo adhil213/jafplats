@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
+import Footer from './components/Footer'
 import { AdminAuthProvider } from './lib/adminAuth'
 import { useAdminAuth } from './lib/adminAuthContext'
 import Home from './pages/Home'
@@ -42,26 +43,29 @@ function AdminGate() {
 function App() {
   return (
     <AdminAuthProvider>
-      <div className="min-h-screen bg-gradient-to-br from-white via-white to-red-100">
-        <div className="mx-auto w-full max-w-7xl">
+      <div className="flex min-h-screen flex-col bg-gradient-to-br from-white via-white to-red-100">
+        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col">
           <ScrollToTop />
           <Navbar />
-          <Suspense
-            fallback={<div className="px-5 py-16 text-sm text-gray-500 sm:px-10">Loading...</div>}
-          >
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/products" element={<Catalogue />} />
-              <Route path="/iphone" element={<Catalogue routeBrand="apple" />} />
-              <Route path="/samsung" element={<Catalogue routeBrand="samsung" />} />
-              <Route path="/oneplus" element={<Catalogue routeBrand="oneplus" />} />
-              <Route path="/product/:id" element={<ProductDetail />} />
-              <Route path="/admin/login" element={<AdminLogin />} />
-              <Route element={<AdminGate />}>
-                <Route path="/admin" element={<Admin />} />
-              </Route>
-            </Routes>
-          </Suspense>
+          <div className="flex-1">
+            <Suspense
+              fallback={<div className="px-5 py-16 text-sm text-gray-500 sm:px-10">Loading...</div>}
+            >
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/products" element={<Catalogue />} />
+                <Route path="/iphone" element={<Catalogue routeBrand="apple" />} />
+                <Route path="/samsung" element={<Catalogue routeBrand="samsung" />} />
+                <Route path="/oneplus" element={<Catalogue routeBrand="oneplus" />} />
+                <Route path="/product/:id" element={<ProductDetail />} />
+                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route element={<AdminGate />}>
+                  <Route path="/admin" element={<Admin />} />
+                </Route>
+              </Routes>
+            </Suspense>
+          </div>
+          <Footer />
         </div>
       </div>
     </AdminAuthProvider>
