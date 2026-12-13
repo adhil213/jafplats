@@ -9,7 +9,7 @@ const BANNER_IMAGE = 'Untitled Design.jpg.jpeg'
 
 const categories = [
   { label: 'All Phones', to: '/products', image: 'Modern Smartphone Collection on White.png' },
-  { label: 'iPhone', to: '/iphone', image: 'Silver and Amber Smartphone Pair.png' },
+  { label: 'Apple', to: '/iphone', image: 'Silver and Amber Smartphone Pair.png' },
   { label: 'Samsung', to: '/samsung', image: 'Samsung-Style Smartphone Duo-3.png' },
   { label: 'OnePlus', to: '/oneplus', image: 'OnePlus-Style Smartphone Pair-4.png' },
 ]

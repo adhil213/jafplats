@@ -9,7 +9,14 @@ import {
   updateAdminBrand,
 } from '../../api/admin'
 
-const emptyBranch = { id: '', name: '', whatsappNumber: '', active: true }
+const emptyBranch = {
+  id: '',
+  name: '',
+  whatsappNumber: '',
+  locationText: '',
+  locationUrl: '',
+  active: true,
+}
 const emptyBrand = { id: '', name: '', active: true }
 
 export default function AdminSettings({ branches, brands, onChanged, onClose }) {
@@ -124,7 +131,9 @@ export default function AdminSettings({ branches, brands, onChanged, onClose }) 
             </span>
             <div>
               <h2 className="text-sm font-bold text-gray-900">Branches</h2>
-              <p className="text-xs text-gray-500">Add a branch or update its WhatsApp number.</p>
+              <p className="text-xs text-gray-500">
+                Add a branch, contact number, and Google Maps location.
+              </p>
             </div>
             {onClose && (
               <button
@@ -159,6 +168,30 @@ export default function AdminSettings({ branches, brands, onChanged, onClose }) 
                 onChange={changeBranch}
                 inputMode="tel"
                 placeholder="9876543210"
+                className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+              />
+            </label>
+
+            <label className="text-xs font-semibold text-gray-600 sm:col-span-2">
+              Location details
+              <input
+                name="locationText"
+                value={branchForm.locationText}
+                onChange={changeBranch}
+                placeholder="Paste the place name or address from Google Maps"
+                className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+              />
+            </label>
+
+            <label className="text-xs font-semibold text-gray-600 sm:col-span-2">
+              Google Maps link
+              <input
+                name="locationUrl"
+                value={branchForm.locationUrl}
+                onChange={changeBranch}
+                type="url"
+                inputMode="url"
+                placeholder="https://maps.app.goo.gl/..."
                 className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
               />
             </label>
@@ -210,6 +243,9 @@ export default function AdminSettings({ branches, brands, onChanged, onClose }) 
                       {branch.whatsappNumber || 'No number'}
                       {branch.active ? '' : ' - inactive'}
                     </p>
+                    <p className="truncate text-xs text-gray-400">
+                      {branch.locationText || (branch.locationUrl ? 'Google Maps link added' : 'No location')}
+                    </p>
                   </div>
                   <div className="flex shrink-0 gap-1">
                     <button
@@ -218,6 +254,8 @@ export default function AdminSettings({ branches, brands, onChanged, onClose }) 
                         id: branch.id,
                         name: branch.name,
                         whatsappNumber: branch.whatsappNumber || '',
+                        locationText: branch.locationText || '',
+                        locationUrl: branch.locationUrl || '',
                         active: branch.active,
                       })}
                       className="rounded-full p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-700"
