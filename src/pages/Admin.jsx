@@ -1,8 +1,9 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+﻿import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft,
   Check,
+  History,
   KeyRound,
   LogOut,
   Pencil,
@@ -34,11 +35,13 @@ import {
 } from '../api/admin'
 import { formatPrice } from '../api/catalogue'
 import { optimizedImage } from '../lib/images'
+import AdminActivityLog from '../components/admin/AdminActivityLog'
 import AdminChangePassword from '../components/admin/AdminChangePassword'
 import AdminHomeFeatured from '../components/admin/AdminHomeFeatured'
 import AdminSettings from '../components/admin/AdminSettings'
 import AdminStaff from '../components/admin/AdminStaff'
 import ProductImageManager from '../components/admin/ProductImageManager'
+
 import { ADMIN_CACHE_KEY, clearAdminCache } from '../lib/adminCache'
 import { useAdminAuth } from '../lib/adminAuthContext'
 import { useSeo } from '../lib/useSeo'
@@ -431,6 +434,7 @@ export default function Admin() {
   const [showSettings, setShowSettings] = useState(false)
   const [showHomeFeatured, setShowHomeFeatured] = useState(false)
   const [showStaff, setShowStaff] = useState(false)
+  const [showActivity, setShowActivity] = useState(false)
   const [showPassword, setShowPassword] = useState(() => {
     const params = new URLSearchParams(window.location.search)
     return params.get('change-password') === '1'
@@ -632,7 +636,7 @@ export default function Admin() {
       if (!productId) throw new Error('Select a product or create a new one.')
 
       if (editing) {
-        await updateAdminProduct(productId, productDetailsPayload(form))
+        await updateAdminProduct(productId, productDetailsPayload(form), { skipLog: true })
       }
 
       const payload = listingToPayload(form)
@@ -790,6 +794,16 @@ export default function Admin() {
               Staff accounts
             </button>
           )}
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowActivity((current) => !current)}
+              className={actionClass}
+            >
+              <History className="h-4 w-4 shrink-0" />
+              Activity logs
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowHomeFeatured((current) => !current)}
@@ -837,6 +851,8 @@ export default function Admin() {
       )}
 
       {showStaff && isSuperAdmin && <AdminStaff onClose={() => setShowStaff(false)} />}
+
+      {showActivity && isSuperAdmin && <AdminActivityLog onClose={() => setShowActivity(false)} />}
 
       {showHomeFeatured && <AdminHomeFeatured products={products} />}
 
@@ -1402,3 +1418,8 @@ export default function Admin() {
     </section>
   )
 }
+
+
+
+
+

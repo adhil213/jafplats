@@ -281,8 +281,9 @@ export function createAdminProduct(product) {
   })
 }
 
-export function updateAdminProduct(id, product) {
-  return request(`/admin/products/${encodeURIComponent(id)}`, {
+export function updateAdminProduct(id, product, options = {}) {
+  const query = options.skipLog ? '?skipLog=1' : ''
+  return request(`/admin/products/${encodeURIComponent(id)}${query}`, {
     method: 'PUT',
     body: JSON.stringify(product),
   })
@@ -320,5 +321,20 @@ export function deleteAdminProductImage(productId, image) {
       publicId: image?.publicId || '',
       url: image?.url || '',
     }),
+  })
+}
+export function getAdminActivity(params = {}) {
+  const query = new URLSearchParams()
+  if (params.from) query.set('from', params.from)
+  if (params.to) query.set('to', params.to)
+  if (params.limit) query.set('limit', String(params.limit))
+  const suffix = query.toString() ? `?${query.toString()}` : ''
+  return request(`/admin/activity${suffix}`)
+}
+
+export function deleteAdminActivity(payload) {
+  return request('/admin/activity', {
+    method: 'DELETE',
+    body: JSON.stringify(payload),
   })
 }
