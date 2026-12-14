@@ -13,6 +13,7 @@ import {
   MessageCircle,
   Palette,
   RefreshCw,
+  Share2,
   ShieldCheck,
   Smartphone,
 } from 'lucide-react'
@@ -94,6 +95,7 @@ function ProductDetailView({ id }) {
   const [activeImage, setActiveImage] = useState('')
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewIndex, setPreviewIndex] = useState(0)
+  const [shareNotice, setShareNotice] = useState('')
 
   useEffect(() => {
     let active = true
@@ -144,6 +146,29 @@ function ProductDetailView({ id }) {
     const normalized = ((nextIndex % images.length) + images.length) % images.length
     setPreviewIndex(normalized)
     setActiveImage(images[normalized])
+  }
+
+  async function shareProduct() {
+    if (!product) return
+
+    const url = window.location.href
+    setShareNotice('')
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ url })
+        return
+      } catch (err) {
+        if (err?.name === 'AbortError') return
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url)
+      setShareNotice('Link copied. Paste it in WhatsApp or any app.')
+    } catch {
+      window.open(`https://wa.me/?text=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer')
+    }
   }
 
   const allAvailability = listings.flatMap((listing) => listing.availability ?? [])
@@ -350,6 +375,20 @@ function ProductDetailView({ id }) {
                     : productStatus === 'reserved'
                       ? 'This product is currently booked. Enquiries are closed.'
                       : 'This product is not currently available for enquiry.'}
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={shareProduct}
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:text-red-700"
+              >
+                <Share2 className="h-4 w-4" />
+                Share
+              </button>
+              {shareNotice && (
+                <p className="mt-2 text-center text-xs text-gray-500" aria-live="polite">
+                  {shareNotice}
                 </p>
               )}
             </div>
