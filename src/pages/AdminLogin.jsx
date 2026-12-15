@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, Eye, EyeOff, LockKeyhole } from 'lucide-react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAdminAuth } from '../lib/adminAuthContext'
 import { useSeo } from '../lib/useSeo'
 
@@ -10,7 +10,6 @@ const controlClass =
 
 export default function AdminLogin() {
   const { user, loading, login } = useAdminAuth()
-  const navigate = useNavigate()
   const location = useLocation()
   const [form, setForm] = useState({ username: '', password: '' })
   const [showPassword, setShowPassword] = useState(false)
@@ -52,10 +51,8 @@ export default function AdminLogin() {
         username: form.username.trim(),
         password: form.password,
       })
-      navigate(destination, { replace: true })
     } catch (err) {
       setError(err.message)
-    } finally {
       setSubmitting(false)
     }
   }

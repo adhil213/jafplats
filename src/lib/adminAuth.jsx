@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   getAdminSession,
   loginAdmin as requestLogin,
@@ -11,8 +11,10 @@ import { AdminAuthContext } from './adminAuthContext'
 export function AdminAuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const sessionGenerationRef = useRef(0)
 
   const clearSession = useCallback(() => {
+    sessionGenerationRef.current += 1
     clearAdminCache()
     setAdminCsrfToken('')
     setUser(null)
@@ -20,10 +22,11 @@ export function AdminAuthProvider({ children }) {
 
   useEffect(() => {
     let active = true
+    const sessionGeneration = sessionGenerationRef.current
 
     getAdminSession()
       .then((session) => {
-        if (!active) return
+        if (!active || sessionGenerationRef.current !== sessionGeneration) return
         if (session?.user) {
           setUser(session.user)
         } else {
@@ -31,7 +34,7 @@ export function AdminAuthProvider({ children }) {
         }
       })
       .catch(() => {
-        if (active) clearSession()
+        if (active && sessionGenerationRef.current === sessionGeneration) clearSession()
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -48,7 +51,9 @@ export function AdminAuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const session = await requestLogin(credentials)
+    sessionGenerationRef.current += 1
     setUser(session.user)
+    setLoading(false)
     return session.user
   }, [])
 
