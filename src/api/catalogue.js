@@ -1,5 +1,13 @@
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim()
 
+function isLocalHost(hostname) {
+  if (['localhost', '127.0.0.1', '::1'].includes(hostname)) return true
+  if (/^192\.168\./.test(hostname)) return true
+  if (/^10\./.test(hostname)) return true
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(hostname)) return true
+  return false
+}
+
 function resolveApiBase(configured) {
   const fallback = '/api'
   const base = (configured || fallback).replace(/\/+$/, '')
@@ -8,8 +16,7 @@ function resolveApiBase(configured) {
   try {
     const url = new URL(base, window.location.origin)
     const isExternal = url.origin !== window.location.origin
-    const hasSameOriginProxy = window.location.hostname === 'jafplanett.vercel.app'
-    if (isExternal && hasSameOriginProxy) return fallback
+    if (isExternal && !isLocalHost(window.location.hostname)) return fallback
   } catch {
     return fallback
   }
