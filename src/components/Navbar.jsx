@@ -7,8 +7,11 @@ const logo = '/logo.png'
 
 const publicLinks = [
   { label: 'Home', to: '/' },
-  { label: 'Products', to: '/products' },
+  { label: 'All Products', to: '/products' },
   { label: 'iPhone', to: '/iphone' },
+  { label: 'Android', to: '/android' },
+  { label: 'Laptop', to: '/laptop' },
+  { label: 'Accessories', to: '/accessories' },
 ]
 
 const adminLink = { label: 'Admin', to: '/admin' }

@@ -3,10 +3,11 @@ import { ArrowUp, ArrowUpRight, MapPin, MessageCircle, Phone } from 'lucide-reac
 import { DEFAULT_WHATSAPP_NUMBER, toWhatsAppNumber } from '../lib/whatsapp'
 
 const shopLinks = [
-  { label: 'All phones', to: '/products' },
+  { label: 'All products', to: '/products' },
   { label: 'iPhone', to: '/iphone' },
-  { label: 'Samsung', to: '/samsung' },
-  { label: 'OnePlus', to: '/oneplus' },
+  { label: 'Android', to: '/android' },
+  { label: 'Laptops', to: '/laptop' },
+  { label: 'Accessories', to: '/accessories' },
 ]
 
 const supportLinks = [

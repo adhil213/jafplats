@@ -4,14 +4,30 @@ import { ArrowRight, ImageIcon } from 'lucide-react'
 import { getCatalogue, getFeaturedProducts } from '../api/catalogue'
 import ProductCard from '../components/catalogue/ProductCard'
 
-
-const BANNER_IMAGE = 'Untitled Design.jpg.jpeg'
+const SLIDES = [
+  {
+    image: '/slide-1.jpeg',
+    title: 'Find your next phone',
+    text: 'Brand new and pre-owned phones.',
+  },
+  {
+    image: '/slide-2.jpeg',
+    title: '25 years trusted brand.',
+    text: '',
+  },
+  {
+    image: '/slide-3.png',
+    title: 'Upgrade with confidence',
+    text: 'Quality checked phones, ready when you are.',
+  },
+]
 
 const categories = [
   { label: 'All Phones', to: '/products', image: 'Modern Smartphone Collection on White.png' },
   { label: 'Apple', to: '/iphone', image: 'Silver and Amber Smartphone Pair.png' },
-  { label: 'Samsung', to: '/samsung', image: 'Samsung-Style Smartphone Duo-3.png' },
-  { label: 'OnePlus', to: '/oneplus', image: 'OnePlus-Style Smartphone Pair-4.png' },
+  { label: 'Android', to: '/android', image: 'Samsung-Style Smartphone Duo-3.png' },
+  { label: 'Laptop', to: '/laptop', image: 'lap.jpg' },
+  { label: 'Accessories', to: '/accessories', image: 'acces.jpg' },
 ]
 
 function SectionHeader({ title, to, linkLabel, showHint = false }) {
@@ -55,6 +71,14 @@ export default function Home() {
   const [featuredItems, setFeaturedItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [activeSlide, setActiveSlide] = useState(0)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % SLIDES.length)
+    }, 3000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -95,57 +119,79 @@ export default function Home() {
     <>
       {/* ---------------- BANNER ---------------- */}
       <section className="px-4 pt-0 sm:px-10 sm:pt-3">
-        <div className="relative isolate flex min-h-[220px] flex-col justify-between overflow-hidden rounded-3xl bg-neutral-900 sm:min-h-[460px]">
-          {/* On phones the crop is anchored to the right side of the banner. */}
-          {BANNER_IMAGE ? (
+        <div className="relative isolate flex min-h-[220px] flex-col justify-end overflow-hidden rounded-3xl bg-neutral-900 sm:min-h-[460px]">
+          {SLIDES.map((slide, index) => (
             <img
-              src={BANNER_IMAGE}
+              key={slide.image}
+              src={slide.image}
               alt=""
-              className="absolute inset-0 -z-20 h-full w-full object-cover object-right sm:object-center"
+              aria-hidden={index !== activeSlide}
+              className={`absolute inset-0 -z-20 h-full w-full object-cover object-right transition-opacity duration-700 ease-in-out sm:object-center ${
+                index === activeSlide ? 'opacity-100' : 'opacity-0'
+              }`}
             />
-          ) : (
-            <div className="absolute inset-0 -z-20 flex items-center justify-center bg-neutral-800 text-neutral-600">
-              <div className="flex flex-col items-center gap-2 text-xs">
-                <ImageIcon className="h-8 w-8" strokeWidth={1.5} />
-                Banner image goes here
-              </div>
-            </div>
-          )}
-          {/* Darker from the left on phones so the right side of the banner stays visible. */}
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/30 to-transparent sm:bg-gradient-to-b sm:from-black/50 sm:via-black/20 sm:to-black/80" />
+          ))}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/35 to-transparent sm:bg-gradient-to-b sm:from-black/45 sm:via-black/20 sm:to-black/80" />
 
           <div className="p-4 sm:p-10">
-           
-          </div>
-
-          <div className="p-4 sm:p-10">
-            <h1 className="max-w-md text-2xl font-extrabold leading-[1.05] text-white sm:text-5xl">
-              Find your next phone
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-red-300">
+              JAF Planet
+            </p>
+            <h1 className="mt-2 max-w-md text-2xl font-extrabold leading-[1.05] text-white sm:text-5xl">
+              {SLIDES[activeSlide].title}
             </h1>
             <p className="mt-2 max-w-sm text-xs text-neutral-200 sm:mt-3 sm:text-sm">
-              Brand new and pre-owned phones. Browse and enquire directly.
+              {SLIDES[activeSlide].text}
             </p>
-            <Link
-              to="/products"
-              className="mt-3 inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2 text-xs font-semibold text-white shadow-lg shadow-red-900/40 transition hover:bg-red-700 sm:mt-5 sm:px-6 sm:py-3 sm:text-sm"
-            >
-              Discover
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="mt-3 flex flex-wrap items-center gap-4 sm:mt-5">
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2 text-xs font-semibold text-white shadow-lg shadow-red-900/40 transition hover:bg-red-700 sm:px-6 sm:py-3 sm:text-sm"
+              >
+                Discover
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <div className="flex items-center gap-2">
+                {SLIDES.map((slide, index) => (
+                  <button
+                    key={slide.image}
+                    type="button"
+                    onClick={() => setActiveSlide(index)}
+                    aria-label={`Show slide ${index + 1}`}
+                    aria-pressed={index === activeSlide}
+                    className={`h-2 rounded-full transition-all ${
+                      index === activeSlide ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ---------------- CATEGORY CIRCLES ---------------- */}
       <section className="px-4 pt-6 sm:px-10">
-        <div className="grid grid-cols-4 gap-2 sm:gap-6">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold uppercase tracking-wide text-neutral-500">
+              Browse by category
+            </h2>
+            <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-neutral-500 sm:hidden">
+              Swipe to see all
+              <ArrowRight className="h-3 w-3" />
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-5 sm:gap-6 sm:overflow-visible sm:pb-0">
           {categories.map((category) => (
             <Link
               key={category.to}
               to={category.to}
-              className="group flex flex-col items-center gap-2"
+              className="group flex w-[76px] shrink-0 snap-start flex-col items-center gap-2 sm:w-full"
             >
-              <div className="flex aspect-square w-full max-w-[96px] items-center justify-center overflow-hidden rounded-full border-2 border-neutral-200 bg-white transition group-hover:border-red-600">
+              <div className="flex aspect-square w-full max-w-[96px] items-center justify-center overflow-hidden rounded-full border-2 border-neutral-200 bg-white transition group-hover:border-red-600 sm:mx-auto sm:max-w-[112px]">
                 {category.image ? (
                   <img
                     src={category.image}
@@ -153,10 +199,10 @@ export default function Home() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <ImageIcon className="h-6 w-6 text-neutral-300" strokeWidth={1.5} />
+                  <ImageIcon className="h-6 w-6 text-neutral-300 sm:h-7 sm:w-7" strokeWidth={1.5} />
                 )}
               </div>
-              <span className="text-center text-xs font-semibold text-neutral-900">
+              <span className="text-center text-xs font-semibold text-neutral-900 sm:text-sm">
                 {category.label}
               </span>
             </Link>

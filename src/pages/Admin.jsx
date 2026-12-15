@@ -173,6 +173,7 @@ const emptyForm = {
   type: 'new',
   productMode: 'new',
   productId: '',
+  category: 'phone',
   brand: '',
   model: '',
   name: '',
@@ -196,6 +197,7 @@ const emptyForm = {
 
 function productFields(product) {
   return {
+    category: product.category || 'phone',
     brand: product.brand,
     model: product.model,
     name: product.name,
@@ -251,6 +253,7 @@ function listingToForm(listing) {
 
 function productDetailsPayload(form) {
   return {
+    category: form.category || 'phone',
     brand: form.brand,
     model: form.model.trim(),
     name: form.name.trim(),
@@ -575,16 +578,25 @@ export default function Admin() {
     const nextValue = type === 'checkbox' ? checked : value
 
     setForm((current) => {
-      if (name === 'brand') {
-        const wasApple = current.brand.trim().toLowerCase() === 'apple'
-        const isApple = nextValue.trim().toLowerCase() === 'apple'
-
-        if (
-          (isApple && !IPHONE_MODELS.includes(current.model)) ||
-          (!isApple && wasApple && IPHONE_MODELS.includes(current.model))
-        ) {
-          return { ...current, brand: nextValue, model: '' }
+      if (name === 'category') {
+        const category = typeof nextValue === 'string' ? nextValue : 'phone'
+        return {
+          ...current,
+          category,
+          storage: category === 'accessories' ? '' : current.storage,
+          condition:
+            category === 'phone'
+              ? current.condition || (current.type === 'new' ? 'New' : '')
+              : category === 'laptop'
+                ? current.condition || ''
+                : '',
+          batteryHealth: category === 'phone' ? (current.batteryHealth === '' ? (current.type === 'new' ? '100' : '') : current.batteryHealth) : '',
+          cycleCount: category === 'phone' ? (current.cycleCount === '' ? (current.type === 'new' ? '0' : '') : current.cycleCount) : '',
         }
+      }
+
+      if (name === 'brand') {
+        return { ...current, brand: nextValue, model: '' }
       }
 
       return { ...current, [name]: nextValue }
@@ -828,7 +840,7 @@ export default function Admin() {
             className={primaryActionClass}
           >
             <Plus className="h-4 w-4 shrink-0" />
-            Add phone
+            Add product
           </button>
           <button
             type="button"
@@ -878,12 +890,12 @@ export default function Admin() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">
-                  {editing ? `Edit ${editing.kind} phone` : 'Add phone'}
+                  {editing ? `Edit ${editing.kind} phone` : 'Add product'}
                 </h2>
                 <p className="mt-1 text-xs text-gray-500">
                   {editing
                     ? 'Update listing details, price, status, and photos.'
-                    : 'Choose the phone type, fill in the details, and add photos.'}
+                    : 'Choose the type, fill in the details, and add photos.'}
                 </p>
               </div>
               <button
@@ -898,15 +910,15 @@ export default function Admin() {
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className={labelClass}>
-                Phone type
+                Listing type
                 <select
                   name="type"
                   value={form.type}
                   onChange={(event) => switchPhoneType(event.target.value)}
                   className={`${controlClass} capitalize`}
                 >
-                  <option value="new">New phone</option>
-                  <option value="used">Used phone</option>
+                  <option value="new">New</option>
+                  <option value="used">Used</option>
                 </select>
               </label>
 
@@ -955,45 +967,59 @@ export default function Admin() {
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <label className={labelClass}>
-                    Brand
+                    Category
                     <select
-                      name="brand"
-                      value={form.brand}
+                      name="category"
+                      value={form.category || 'phone'}
                       onChange={handleChange}
-                      required
                       className={controlClass}
                     >
-                      <option value="">Select a brand</option>
-                      {brandOptions.map((brand) => (
-                        <option key={brand} value={brand}>
-                          {brand}
-                        </option>
-                      ))}
+                      <option value="phone">Phone</option>
+                      <option value="laptop">Laptop</option>
+                      <option value="accessories">Accessories</option>
                     </select>
-                    {brandOptions.length === 0 && (
+                  </label>
+
+                  <label className={labelClass}>
+                    Brand
+                    <input
+                      name="brand"
+                      list="brand-options"
+                      value={form.brand}
+                      onChange={handleChange}
+                      placeholder={form.category === 'accessories' ? 'e.g. Apple, Samsung, Boat' : 'Select or type brand'}
+                      required
+                      className={controlClass}
+                    />
+                    <datalist id="brand-options">
+                      {brandOptions.map((brand) => (
+                        <option key={brand} value={brand} />
+                      ))}
+                    </datalist>
+                    {brandOptions.length === 0 && form.category === 'phone' && (
                       <p className="mt-1 text-[11px] font-normal text-gray-500">
-                        Add a brand in Branches &amp; brands first.
+                        You can type a custom brand.
                       </p>
                     )}
                   </label>
 
-                  {isAppleBrand ? (
+                  {isAppleBrand && (form.category || 'phone') === 'phone' ? (
                     <label className={labelClass}>
                       Model
-                      <select
+                      <input
                         name="model"
+                        list="iphone-model-options"
                         value={form.model}
                         onChange={handleChange}
+                        placeholder="Select or type iPhone model"
                         required
                         className={controlClass}
-                      >
-                        <option value="">Select iPhone model</option>
+                      />
+                      <datalist id="iphone-model-options">
                         {modelOptions.map((model) => (
-                          <option key={model} value={model}>
-                            {model}
-                          </option>
+                          <option key={model} value={model} />
                         ))}
-                      </select>
+                      </datalist>
                     </label>
                   ) : (
                     <label className={labelClass}>
@@ -1002,7 +1028,7 @@ export default function Admin() {
                         name="model"
                         value={form.model}
                         onChange={handleChange}
-                        placeholder="Galaxy S24"
+                        placeholder={form.category === 'laptop' ? 'MacBook Air M2' : form.category === 'accessories' ? 'Charger / Case / Earbuds' : 'Galaxy S24'}
                         required
                         className={controlClass}
                       />
@@ -1037,7 +1063,7 @@ export default function Admin() {
               <div className="mt-5 border-t border-gray-100 pt-4">
                 <h4 className={sectionTitleClass}>Photos</h4>
                 <p className="mt-1 text-xs text-gray-500">
-                  Add clear photos of the phone. The first image is used on cards.
+                  Add clear photos. The first image is used on cards.
                 </p>
                 <div className="mt-3">
                   {form.productMode === 'new' ? (
@@ -1072,7 +1098,7 @@ export default function Admin() {
               <div>
                 <h3 className={sectionTitleClass}>Listing details</h3>
                 <p className="mt-1 text-xs text-gray-500">
-                  Stock and condition fields apply to the selected phone type.
+                  Stock and condition fields depend on the selected listing type.
                 </p>
               </div>
 
@@ -1094,23 +1120,25 @@ export default function Admin() {
                   </select>
                 </label>
 
-                <label className={labelClass}>
-                  Storage
-                  <select
-                    name="storage"
-                    value={form.storage}
-                    onChange={handleChange}
-                    required
-                    className={controlClass}
-                  >
-                    <option value="">Select storage</option>
-                    {storageOptions.map((storage) => (
-                      <option key={storage} value={storage}>
-                        {storage}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {form.category !== 'accessories' && (
+                  <label className={labelClass}>
+                    {(form.category || 'phone') === 'laptop' ? 'RAM / Storage' : 'Storage'}
+                    <select
+                      name="storage"
+                      value={form.storage}
+                      onChange={handleChange}
+                      required={(form.category || 'phone') !== 'accessories'}
+                      className={controlClass}
+                    >
+                      <option value="">Select {(form.category || 'phone') === 'laptop' ? 'RAM / storage' : 'storage'}</option>
+                      {storageOptions.map((storage) => (
+                        <option key={storage} value={storage}>
+                          {storage}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
 
                 <label className={labelClass}>
                   Colour
@@ -1141,33 +1169,37 @@ export default function Admin() {
                   </select>
                 </label>
 
-                <label className={labelClass}>
-                  Battery health (%)
-                  <input
-                    name="batteryHealth"
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={form.batteryHealth}
-                    onChange={handleChange}
-                    placeholder="100"
-                    className={controlClass}
-                  />
-                </label>
+                {(form.category || 'phone') === 'phone' && (
+                  <>
+                    <label className={labelClass}>
+                      Battery health (%)
+                      <input
+                        name="batteryHealth"
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={form.batteryHealth}
+                        onChange={handleChange}
+                        placeholder="100"
+                        className={controlClass}
+                      />
+                    </label>
 
-                <label className={labelClass}>
-                  Cycle count
-                  <input
-                    name="cycleCount"
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={form.cycleCount}
-                    onChange={handleChange}
-                    placeholder="0"
-                    className={controlClass}
-                  />
-                </label>
+                    <label className={labelClass}>
+                      Cycle count
+                      <input
+                        name="cycleCount"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={form.cycleCount}
+                        onChange={handleChange}
+                        placeholder="0"
+                        className={controlClass}
+                      />
+                    </label>
+                  </>
+                )}
 
                 {form.type === 'new' ? (
                   <>
@@ -1234,7 +1266,7 @@ export default function Admin() {
               className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Check className="h-4 w-4" />
-              {saving ? 'Saving...' : editing ? 'Save changes' : 'Add phone'}
+              {saving ? 'Saving...' : editing ? 'Save changes' : 'Add product'}
             </button>
           </div>
         </form>
@@ -1291,13 +1323,13 @@ export default function Admin() {
       <div className="mt-4">
         {loading ? (
           <p className="rounded-2xl border border-gray-100 bg-white p-6 text-sm text-gray-500 shadow-sm">
-            Loading phone listings...
+            Loading product listings...
           </p>
         ) : filteredListings.length === 0 ? (
           <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
-            <p className="text-sm font-semibold text-gray-900">No phone listings found</p>
+            <p className="text-sm font-semibold text-gray-900">No product listings found</p>
             <p className="mt-1 text-sm text-gray-600">
-              Add a phone or change the filters above.
+              Add a product or change the filters above.
             </p>
           </div>
         ) : (

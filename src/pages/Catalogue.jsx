@@ -28,6 +28,21 @@ const PAGE_COPY = {
     eyebrow: 'OnePlus',
     description: 'OnePlus phones with transparent pricing and live branch availability.',
   },
+  android: {
+    title: 'Android Phones',
+    eyebrow: 'Android',
+    description: 'Explore Android phones with live branch availability.',
+  },
+  laptop: {
+    title: 'Laptops',
+    eyebrow: 'Laptops',
+    description: 'Browse laptops with live branch availability.',
+  },
+  accessories: {
+    title: 'Accessories',
+    eyebrow: 'Accessories',
+    description: 'Browse accessories with live branch availability.',
+  },
   default: {
     title: 'All Products',
     eyebrow: 'JAF Planet',
@@ -35,7 +50,7 @@ const PAGE_COPY = {
   },
 }
 
-export default function Catalogue({ routeBrand = null }) {
+export default function Catalogue({ routeBrand = null, category = null }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [result, setResult] = useState({ key: null, data: null, error: '' })
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -43,12 +58,12 @@ export default function Catalogue({ routeBrand = null }) {
   const [resetToken, setResetToken] = useState(0)
 
   const filters = useMemo(
-    () => readFilters(searchParams, { routeBrand }),
-    [searchParams, routeBrand]
+    () => readFilters(searchParams, { routeBrand, routeCategory: category }),
+    [searchParams, routeBrand, category]
   )
   const apiParams = useMemo(() => toApiParams(filters), [filters])
   const requestKey = `${JSON.stringify(apiParams)}|${retryToken}`
-  const copy = PAGE_COPY[routeBrand] ?? PAGE_COPY.default
+  const copy = PAGE_COPY[category || routeBrand] ?? PAGE_COPY.default
 
   useEffect(() => {
     let active = true
@@ -83,6 +98,7 @@ export default function Catalogue({ routeBrand = null }) {
   function commit(next) {
     const params = new URLSearchParams()
     if (next.brand && next.brand !== routeBrand) params.set('brand', next.brand)
+    if (next.category && next.category !== category) params.set('category', next.category)
     if (next.condition) params.set('condition', next.condition)
     if (next.storage) params.set('storage', next.storage)
     if (next.colour) params.set('colour', next.colour)
@@ -111,6 +127,7 @@ export default function Catalogue({ routeBrand = null }) {
 
   const activeFilterCount = [
     filters.brand && filters.brand !== routeBrand,
+    filters.category && filters.category !== category,
     filters.condition,
     filters.storage,
     filters.colour,
@@ -170,6 +187,7 @@ export default function Catalogue({ routeBrand = null }) {
               facets={data?.facets}
               filters={filters}
               showBrand={!routeBrand}
+              showCategory={!category}
               onChange={updateFilters}
               onReset={resetFilters}
             />
@@ -214,6 +232,7 @@ export default function Catalogue({ routeBrand = null }) {
               facets={data?.facets}
               filters={filters}
               showBrand={!routeBrand}
+              showCategory={!category}
               onChange={(patch) => {
                 updateFilters(patch)
                 setFiltersOpen(false)

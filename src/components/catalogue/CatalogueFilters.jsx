@@ -28,12 +28,19 @@ function Group({ title, children }) {
   )
 }
 
+const CATEGORY_OPTIONS = [
+  { value: 'android', label: 'Android' },
+  { value: 'laptop', label: 'Laptop' },
+  { value: 'accessories', label: 'Accessories' },
+]
+
 export default function CatalogueFilters({
   facets,
   filters,
   onChange,
   onReset,
   showBrand = true,
+  showCategory = true,
   onClose,
 }) {
   const [minPrice, setMinPrice] = useState(filters.minPrice)
@@ -71,6 +78,20 @@ export default function CatalogueFilters({
       </div>
 
       <div className="mt-4 flex-1 space-y-6 overflow-y-auto pr-1">
+        {showCategory && !filters.brand && (
+          <Group title="Category">
+            {CATEGORY_OPTIONS.map((option) => (
+              <Pill
+                key={option.value}
+                active={filters.category === option.value}
+                onClick={() => toggle('category', option.value)}
+              >
+                {option.label}
+              </Pill>
+            ))}
+          </Group>
+        )}
+
         {showBrand && (
           <Group title="Brand">
             {brands.map((option) => (

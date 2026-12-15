@@ -39,9 +39,13 @@ function money(value) {
   return Number.isFinite(parsed) && parsed >= 0 ? String(parsed) : ''
 }
 
-export function readFilters(searchParams, { routeBrand = null } = {}) {
+const CATEGORY_VALUES = ['android', 'laptop', 'accessories']
+
+export function readFilters(searchParams, { routeBrand = null, routeCategory = null } = {}) {
   const rawBrand = (searchParams.get('brand') || '').trim().toLowerCase()
   const brand = /^[a-z0-9-]{1,40}$/.test(rawBrand) ? rawBrand : ''
+  const rawCategory = (searchParams.get('category') || '').trim().toLowerCase()
+  const category = CATEGORY_VALUES.includes(rawCategory) ? rawCategory : ''
   const rawCondition = (searchParams.get('condition') || '').toLowerCase()
   const condition = CONDITION_VALUES.includes(rawCondition) ? rawCondition : ''
   const rawSort = (searchParams.get('sort') || '').toLowerCase()
@@ -49,6 +53,7 @@ export function readFilters(searchParams, { routeBrand = null } = {}) {
 
   return {
     brand: brand || routeBrand || '',
+    category: category || routeCategory || '',
     condition,
     storage: (searchParams.get('storage') || '').slice(0, 16),
     colour: (searchParams.get('colour') || '').slice(0, 32),
@@ -68,6 +73,7 @@ export function toApiParams(filters) {
     pageSize: PAGE_SIZE,
   }
   if (filters.brand) params.brand = filters.brand
+  if (filters.category) params.category = filters.category
   if (filters.condition) params.condition = filters.condition
   if (filters.storage) params.storage = filters.storage
   if (filters.colour) params.colour = filters.colour

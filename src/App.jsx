@@ -57,6 +57,9 @@ function App() {
                 <Route path="/iphone" element={<Catalogue routeBrand="apple" />} />
                 <Route path="/samsung" element={<Catalogue routeBrand="samsung" />} />
                 <Route path="/oneplus" element={<Catalogue routeBrand="oneplus" />} />
+                <Route path="/android" element={<Catalogue category="android" />} />
+                <Route path="/laptop" element={<Catalogue category="laptop" />} />
+                <Route path="/accessories" element={<Catalogue category="accessories" />} />
                 <Route path="/product/:id" element={<ProductDetail />} />
                 <Route path="/admin/login" element={<AdminLogin />} />
                 <Route element={<AdminGate />}>
