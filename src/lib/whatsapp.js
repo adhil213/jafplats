@@ -26,9 +26,9 @@ export function buildEnquiryHref(item, branch = null) {
   const condition =
     item.listingType === 'used'
       ? item.deviceCondition
-        ? `Pre-owned (${item.deviceCondition})`
-        : 'Pre-owned'
-      : item.deviceCondition || item.condition
+        ? `Pre Owned (${item.deviceCondition})`
+        : 'Pre Owned'
+      : item.deviceCondition || item.condition || 'Brand New'
   const lines = [
     "Hi JAF Planet, I'm enquiring about this product:",
     `Brand: ${item.brand}`,

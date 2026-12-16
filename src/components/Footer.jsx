@@ -11,8 +11,8 @@ const shopLinks = [
 ]
 
 const supportLinks = [
-  { label: 'Brand new phones', to: '/products?condition=new' },
-  { label: 'Pre-owned phones', to: '/products?condition=used' },
+  { label: 'Brand New phones', to: '/products?condition=new' },
+  { label: 'Pre Owned phones', to: '/products?condition=used' },
   { label: 'Lowest price first', to: '/products?sort=price_asc' },
 ]
 
@@ -43,7 +43,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-3 max-w-xs text-[13px] leading-relaxed sm:mt-4 sm:text-sm">
-              Brand new and pre-owned smartphones with transparent pricing. Enquire
+              Brand New and Pre Owned smartphones with transparent pricing. Enquire
               directly on WhatsApp and get a reply from a real person.
             </p>
             <p className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-red-500 sm:mt-4 sm:text-xs">

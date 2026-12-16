@@ -56,14 +56,14 @@ function formatCycleRange(values) {
 }
 
 function listingTypeLabel(listing) {
-  return listing.listingType === 'used' ? 'Pre-owned' : 'New'
+  return listing.listingType === 'used' ? 'Pre Owned' : 'Brand New'
 }
 
 function listingConditionLabel(listing) {
   if (listing.listingType === 'used') {
-    return listing.deviceCondition || listing.condition || 'Pre-owned'
+    return listing.deviceCondition || listing.condition || 'Pre Owned'
   }
-  return listing.deviceCondition || listing.condition || 'Brand new'
+  return listing.deviceCondition || listing.condition || 'Brand New'
 }
 
 function SpecTile({ icon: Icon, label, value }) {

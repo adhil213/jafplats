@@ -13,8 +13,8 @@ export function brandSlug(name) {
 }
 
 export const CONDITION_OPTIONS = [
-  { value: 'new', label: 'Brand new' },
-  { value: 'used', label: 'Pre-owned' },
+  { value: 'new', label: 'Brand New' },
+  { value: 'used', label: 'Pre Owned' },
 ]
 
 export const SORT_OPTIONS = [

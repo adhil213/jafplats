@@ -45,7 +45,11 @@ import ProductImageManager from '../components/admin/ProductImageManager'
 import { ADMIN_CACHE_KEY, clearAdminCache } from '../lib/adminCache'
 import { useAdminAuth } from '../lib/adminAuthContext'
 import { useSeo } from '../lib/useSeo'
-const TYPE_FILTERS = ['all', 'new', 'used']
+const TYPE_FILTERS = [
+  { value: 'all', label: 'All' },
+  { value: 'new', label: 'Brand New' },
+  { value: 'used', label: 'Pre Owned' },
+]
 
 const STATUS_OPTIONS = [
   { value: 'available', label: 'Available' },
@@ -915,10 +919,10 @@ export default function Admin() {
                   name="type"
                   value={form.type}
                   onChange={(event) => switchPhoneType(event.target.value)}
-                  className={`${controlClass} capitalize`}
+                  className={controlClass}
                 >
-                  <option value="new">New</option>
-                  <option value="used">Used</option>
+                  <option value="new">Brand New</option>
+                  <option value="used">Pre Owned</option>
                 </select>
               </label>
 
@@ -1276,16 +1280,16 @@ export default function Admin() {
         <div className="flex w-full justify-center rounded-full bg-gray-100 p-1 sm:inline-flex sm:w-fit">
           {TYPE_FILTERS.map((type) => (
             <button
-              key={type}
+              key={type.value}
               type="button"
-              onClick={() => setTypeFilter(type)}
-              className={`flex-1 rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition sm:flex-none ${
-                typeFilter === type
+              onClick={() => setTypeFilter(type.value)}
+              className={`flex-1 rounded-full px-4 py-1.5 text-xs font-semibold transition sm:flex-none ${
+                typeFilter === type.value
                   ? 'bg-white text-red-700 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
-              {type}
+              {type.label}
             </button>
           ))}
         </div>
@@ -1438,7 +1442,7 @@ export default function Admin() {
                     {formatPrice(listingPrice(listing))}
                   </p>
                   <p className="text-xs text-gray-500">
-                    {listing.kind === 'new' ? 'New stock' : 'Used device'}
+                    {listing.kind === 'new' ? 'Brand New stock' : 'Pre Owned device'}
                   </p>
                 </div>
               </article>

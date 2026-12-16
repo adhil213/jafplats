@@ -16,7 +16,7 @@ const PAGE_COPY = {
   apple: {
     title: 'iPhones',
     eyebrow: 'Apple',
-    description: 'Genuine iPhones, brand new and pre-owned, with live branch availability.',
+    description: 'Genuine iPhones, Brand New and Pre Owned, with live branch availability.',
   },
   samsung: {
     title: 'Samsung Phones',
@@ -46,7 +46,7 @@ const PAGE_COPY = {
   default: {
     title: 'All Products',
     eyebrow: 'JAF Planet',
-    description: 'Browse brand new and pre-owned phones with live branch availability.',
+    description: 'Browse Brand New and Pre Owned phones with live branch availability.',
   },
 }
 

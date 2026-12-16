@@ -8,7 +8,7 @@ const SLIDES = [
   {
     image: '/slide-1.jpeg',
     title: 'Find your next phone',
-    text: 'Brand new and pre-owned phones.',
+    text: 'Brand New and Pre Owned phones.',
   },
   {
     image: '/slide-2.jpeg',

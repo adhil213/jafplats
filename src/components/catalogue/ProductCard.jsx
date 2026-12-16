@@ -65,7 +65,7 @@ export default function ProductCard({ item }) {
             isUsed ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
           }`}
         >
-          {isUsed ? 'Used' : 'New'}
+          {isUsed ? 'Pre Owned' : 'Brand New'}
         </span>
         {status !== 'available' && (
           <span
