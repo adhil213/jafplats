@@ -69,13 +69,11 @@ export default function AdminHomeFeatured({ products = [] }) {
   const searchTerm = search.trim().toLowerCase()
   const results = useMemo(
     () =>
-      products
-        .filter(
-          (product) =>
-            !selectedSet.has(product.id) &&
-            (!searchTerm || searchText(product).includes(searchTerm))
-        )
-        .slice(0, 12),
+      products.filter(
+        (product) =>
+          !selectedSet.has(product.id) &&
+          (!searchTerm || searchText(product).includes(searchTerm))
+      ),
     [products, selectedSet, searchTerm]
   )
 
