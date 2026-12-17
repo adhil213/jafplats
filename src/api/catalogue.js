@@ -10,19 +10,17 @@ function isLocalHost(hostname) {
 
 function resolveApiBase(configured) {
   const fallback = '/api'
-  const raw = String(configured ?? '').trim()
-  const base = (raw || fallback).replace(/\/+$/, '')
+  const base = String(configured ?? '').trim().replace(/\/+$/, '') || fallback
   if (typeof window === 'undefined') return base
 
   try {
     const url = new URL(base, window.location.origin)
     const isExternal = url.origin !== window.location.origin
-    // Keep Vercel rewrite working when no explicit API base is configured.
-    // When VITE_API_BASE_URL is set (e.g. Render static frontend -> Render backend),
-    // honor it even on deployed non-local hosts.
-    if (!raw && isExternal && !isLocalHost(window.location.hostname)) return fallback
+    // On deployed hosts use same-origin /api. Put a reverse proxy/rewrite in front
+    // (Vercel vercel.json or Render Static rewrites) so cookies stay first-party.
+    if (isExternal && !isLocalHost(window.location.hostname)) return fallback
   } catch {
-    return raw ? raw.replace(/\/+$/, '') : fallback
+    return fallback
   }
 
   return base
