@@ -59,6 +59,16 @@ export async function getCatalogue(params = {}, { signal } = {}) {
   return data
 }
 
+export async function getPublicBranches({ signal } = {}) {
+  const res = await fetch(apiUrl('/branches'), { signal })
+  if (!res.ok) throw new Error('Failed to load branches')
+  const data = await res.json()
+  if (!data || !Array.isArray(data.items)) {
+    throw new Error('Branches API returned an unexpected response')
+  }
+  return data.items
+}
+
 export async function getFeaturedProducts({ signal } = {}) {
   const res = await fetch(apiUrl('/featured-products'), { signal })
   if (!res.ok) throw new Error('Failed to load featured products')

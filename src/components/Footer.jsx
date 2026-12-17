@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUp, ArrowUpRight, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { getPublicBranches } from '../api/catalogue'
 import { DEFAULT_WHATSAPP_NUMBER, toWhatsAppNumber } from '../lib/whatsapp'
 
 const shopLinks = [
@@ -17,13 +19,32 @@ const supportLinks = [
 ]
 
 const CURRENT_YEAR = new Date().getFullYear()
+const logo = `${import.meta.env.BASE_URL}logo.png`
+
+function formatBranchNumber(value) {
+  const raw = String(value ?? '').replace(/\D/g, '')
+  if (raw.length === 10) return `+91 ${raw.slice(0, 5)} ${raw.slice(5)}`
+  if (raw.length === 12 && raw.startsWith('91')) {
+    return `+91 ${raw.slice(2, 7)} ${raw.slice(7)}`
+  }
+  return String(value ?? '')
+}
 
 export default function Footer() {
+  const [branches, setBranches] = useState([])
   const whatsappNumber = toWhatsAppNumber(DEFAULT_WHATSAPP_NUMBER)
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     'Hi JAF Planet, I would like to know more about your phones.'
   )}`
   const phoneHref = `tel:+${whatsappNumber}`
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getPublicBranches({ signal: controller.signal })
+      .then((items) => setBranches(items))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
 
   function scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -35,8 +56,15 @@ export default function Footer() {
         <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
           <div className="col-span-2 lg:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-red-600 text-sm font-extrabold text-white">
-                J
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1">
+                <img
+                  src={logo}
+                  alt="JAF Planet"
+                  width={40}
+                  height={40}
+                  decoding="async"
+                  className="h-full w-full object-contain"
+                />
               </span>
               <span className="text-lg font-extrabold tracking-tight text-white">
                 JAF Planet
@@ -88,36 +116,57 @@ export default function Footer() {
           </div>
 
           <div className="col-span-2 min-w-0 lg:col-span-1">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-white sm:text-xs">
-              Get in touch
-            </h2>
-            <ul className="mt-3 space-y-2.5 text-[13px] sm:mt-4 sm:space-y-3 sm:text-sm">
-              <li>
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex items-center gap-2.5 transition hover:text-red-400"
-                >
-                  <MessageCircle className="h-4 w-4 shrink-0 text-red-500" />
-                  <span>WhatsApp us</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href={phoneHref}
-                  className="flex items-center gap-2.5 transition hover:text-red-400"
-                >
-                  <Phone className="h-4 w-4 shrink-0 text-red-500" />
-                  <span>{DEFAULT_WHATSAPP_NUMBER}</span>
-                </a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <MapPin className="h-4 w-4 shrink-0 text-red-500" />
-                <span>Calicut, Kerala</span>
-              </li>
-            </ul>
+            
+
+            {branches.length > 0 && (
+              <div className="mt-4 border-t border-white/10 pt-4">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-white">
+                  Our branches
+                </h3>
+                <ul className="mt-3 space-y-2.5">
+                  {branches.map((branch) => {
+                    const number = toWhatsAppNumber(branch.whatsappNumber)
+                    const branchHref = `https://wa.me/${number}`
+                    return (
+                      <li
+                        key={branch.slug || branch.name}
+                        className="rounded-xl border border-white/10 bg-white/5 p-3"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-semibold text-white">
+                              {branch.name}
+                            </p>
+                            {branch.locationText && (
+                              <p className="mt-1 text-[11px] leading-snug text-neutral-400">
+                                {branch.locationText}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <a
+                          href={`tel:+${number}`}
+                          className="mt-2 inline-flex items-center gap-2 text-[13px] font-semibold text-white transition hover:text-red-400"
+                        >
+                          <Phone className="h-3.5 w-3.5 text-red-500" />
+                          {formatBranchNumber(branch.whatsappNumber)}
+                        </a>
+                        <a
+                          href={branchHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="ml-3 inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-400 transition hover:text-red-400"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          WhatsApp
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
 
             <a
               href={whatsappHref}
