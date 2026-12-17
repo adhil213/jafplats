@@ -1025,20 +1025,20 @@ export default function Admin() {
                   {isAppleBrand && (form.category || 'phone') === 'phone' ? (
                     <label className={labelClass}>
                       Model
-                      <input
+                      <select
                         name="model"
-                        list="iphone-model-options"
                         value={form.model}
                         onChange={handleChange}
-                        placeholder="Select or type iPhone model"
                         required
                         className={controlClass}
-                      />
-                      <datalist id="iphone-model-options">
+                      >
+                        <option value="">Select iPhone model</option>
                         {modelOptions.map((model) => (
-                          <option key={model} value={model} />
+                          <option key={model} value={model}>
+                            {model}
+                          </option>
                         ))}
-                      </datalist>
+                      </select>
                     </label>
                   ) : (
                     <label className={labelClass}>
