@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { BatteryFull, MessageCircle, Smartphone } from 'lucide-react'
-import { formatPrice } from '../../api/catalogue'
+import { discountedPricePaise, formatPrice, realPricePaise } from '../../api/catalogue'
 import { optimizedImage } from '../../lib/images'
 import { listingStatus, listingStatusLabel } from '../../lib/listingStatus'
 import { buildEnquiryHref, pickEnquiryBranch } from '../../lib/whatsapp'
@@ -15,6 +15,8 @@ export default function ProductCard({ item }) {
   const enquiryHref = enquiryBranch ? buildEnquiryHref(item, enquiryBranch) : null
   const distinctPrices = new Set(availability.map((entry) => entry.pricePaise))
   const showFrom = distinctPrices.size > 1
+  const sellingPrice = discountedPricePaise(item.pricePaise, item.discount)
+  const realPrice = realPricePaise(item.basePricePaise, sellingPrice, item.discount)
   const closedLabel =
     status === 'sold'
       ? 'Sold — enquiry unavailable'
@@ -97,10 +99,22 @@ export default function ProductCard({ item }) {
           </p>
         )}
 
-        <p className="mt-2 text-sm font-bold text-gray-900">
-          {showFrom ? 'From ' : ''}
-          {formatPrice(item.pricePaise)}
-        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-sm font-bold text-gray-900">
+            {showFrom ? 'From ' : ''}
+            {formatPrice(sellingPrice)}
+          </span>
+          {realPrice && (
+            <>
+              <span className="text-[11px] text-gray-400 line-through">
+                {formatPrice(realPrice)}
+              </span>
+              <span className="rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-700">
+                {formatPrice(item.discount)} off
+              </span>
+            </>
+          )}
+        </div>
 
         <BranchAvailability availability={availability} />
 

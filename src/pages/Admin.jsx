@@ -183,6 +183,7 @@ const emptyForm = {
   name: '',
   slug: '',
   basePrice: '',
+  discount: '',
   description: '',
   display: '',
   displayType: '',
@@ -212,6 +213,7 @@ function productFields(product) {
     name: product.name,
     slug: product.slug,
     basePrice: String(product.basePricePaise / 100),
+    discount: String((product.discount || 0) / 100),
     description: product.description || '',
     display: product.display || '',
     displayType: product.displayType || '',
@@ -273,6 +275,7 @@ function productDetailsPayload(form) {
     name: form.name.trim(),
     slug: form.slug.trim(),
     basePricePaise: Math.round(Number(form.basePrice || 0) * 100),
+    discount: Math.round(Number(form.discount || 0) * 100),
     description: form.description.trim(),
     display: form.display.trim(),
     displayType: form.displayType.trim(),
@@ -666,7 +669,7 @@ export default function Admin() {
 
       if (!productId) throw new Error('Select a product or create a new one.')
 
-      if (editing) {
+      if (editing || (form.productMode === 'existing' && !createdProductId)) {
         await updateAdminProduct(productId, productDetailsPayload(form), { skipLog: true })
       }
 
@@ -1064,6 +1067,23 @@ export default function Admin() {
                       required
                       className={controlClass}
                     />
+                  </label>
+
+                  <label className={labelClass}>
+                    Discount (INR)
+                    <input
+                      name="discount"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={form.discount}
+                      onChange={handleChange}
+                      placeholder="2000"
+                      className={controlClass}
+                    />
+                    <span className="mt-1 text-[11px] font-normal text-gray-500">
+                      Optional. Enter amount off; shows the real price crossed out.
+                    </span>
                   </label>
 
                   <label className={`${labelClass} sm:col-span-2`}>

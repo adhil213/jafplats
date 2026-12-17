@@ -21,7 +21,12 @@ import {
   Truck,
   Wallet,
 } from 'lucide-react'
-import { formatPrice, getProductDetail } from '../api/catalogue'
+import {
+  discountedPricePaise,
+  formatPrice,
+  getProductDetail,
+  realPricePaise,
+} from '../api/catalogue'
 import ProductImageLightbox from '../components/ProductImageLightbox'
 import { optimizedImage } from '../lib/images'
 import {
@@ -131,6 +136,8 @@ function ProductDetailView({ id }) {
   const pricedListings = availableListings.length ? availableListings : listings
   const prices = pricedListings.map((listing) => listing.pricePaise).filter(Number.isFinite)
   const lowestPrice = prices.length ? Math.min(...prices) : null
+  const sellingPrice = discountedPricePaise(lowestPrice, product?.discount)
+  const realPrice = realPricePaise(product?.basePricePaise, sellingPrice, product?.discount)
   const images = [
     ...new Set([
       ...(product?.images || []),
@@ -357,9 +364,22 @@ function ProductDetailView({ id }) {
               </h1>
               <p className="mt-1 text-sm text-gray-500">{product.name}</p>
 
-              <p className="mt-3 text-2xl font-bold text-red-600">
-                {lowestPrice != null ? `${prices.length > 1 ? 'From ' : ''}${formatPrice(lowestPrice)}` : 'Price on request'}
-              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="text-2xl font-bold text-red-600">
+                  {sellingPrice != null ? `${prices.length > 1 ? 'From ' : ''}${formatPrice(sellingPrice)}` : 'Price on request'}
+                </span>
+                {realPrice && (
+                  <>
+                    <span className="text-xs font-medium text-gray-500">Real price</span>
+                    <span className="text-sm font-medium text-gray-400 line-through">
+                      {formatPrice(realPrice)}
+                    </span>
+                    <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">
+                      {formatPrice(product.discount)} off
+                    </span>
+                  </>
+                )}
+              </div>
 
               {product.description && (
                 <p className="mt-5 text-sm leading-relaxed text-gray-600">{product.description}</p>
@@ -400,12 +420,33 @@ function ProductDetailView({ id }) {
               )}
 
               {(product.bajajFinanceAvailable || product.deliveryAvailable) && (
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-4 space-y-2">
                   {product.bajajFinanceAvailable && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
-                      <Wallet className="h-3.5 w-3.5" />
-                      Bajaj Finance available
-                    </span>
+                    <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-white p-2.5 shadow-sm">
+                      <div className="flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-100 bg-white">
+                        <img
+                          src={`${import.meta.env.BASE_URL}Bajaj%20Finance.jpeg`}
+                          alt="Bajaj Finance"
+                          width="56"
+                          height="48"
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-contain p-1"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-gray-900">
+                          24 month Bajaj Finance available
+                        </p>
+                        <p className="mt-0.5 text-xs text-gray-600">
+                          Easy EMI on eligible purchases
+                        </p>
+                      </div>
+                      <span className="hidden shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700 sm:inline-flex">
+                        <Wallet className="h-3.5 w-3.5" />
+                        EMI
+                      </span>
+                    </div>
                   )}
                   {product.deliveryAvailable && (
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">

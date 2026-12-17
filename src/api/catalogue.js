@@ -80,3 +80,26 @@ export function formatPrice(paise) {
   if (paise == null) return ''
   return priceFormatter.format(paise / 100)
 }
+
+export function discountedPricePaise(pricePaise, discountPaise) {
+  if (!Number.isFinite(pricePaise) || !Number.isFinite(discountPaise) || discountPaise <= 0) {
+    return pricePaise
+  }
+
+  return Math.max(0, pricePaise - discountPaise)
+}
+
+export function realPricePaise(basePricePaise, pricePaise, discountPaise) {
+  if (
+    !Number.isFinite(basePricePaise) ||
+    basePricePaise <= 0 ||
+    !Number.isFinite(pricePaise) ||
+    !Number.isFinite(discountPaise) ||
+    discountPaise <= 0 ||
+    basePricePaise <= pricePaise
+  ) {
+    return null
+  }
+
+  return basePricePaise
+}

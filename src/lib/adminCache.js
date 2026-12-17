@@ -1,4 +1,4 @@
-export const ADMIN_CACHE_KEY = 'jaf-admin-cache-v2'
+export const ADMIN_CACHE_KEY = 'jaf-admin-cache-v3'
 
 export function clearAdminCache() {
   try {
