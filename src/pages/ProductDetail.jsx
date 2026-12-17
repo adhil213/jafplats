@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   BadgeCheck,
   BatteryFull,
+  Camera,
   Cpu,
   ExternalLink,
   HardDrive,
@@ -11,11 +12,14 @@ import {
   MapPin,
   Maximize2,
   MessageCircle,
+  Monitor,
   Palette,
   RefreshCw,
   Share2,
   ShieldCheck,
   Smartphone,
+  Truck,
+  Wallet,
 } from 'lucide-react'
 import { formatPrice, getProductDetail } from '../api/catalogue'
 import ProductImageLightbox from '../components/ProductImageLightbox'
@@ -209,13 +213,16 @@ function ProductDetailView({ id }) {
   })()
 
   const specs = [
-    { icon: Smartphone, label: 'Brand', value: product?.brand || '—' },
-    { icon: Cpu, label: 'Model', value: product?.model || '—' },
+    { icon: Smartphone, label: 'Brand', value: product?.brand || '�?"' },
+    { icon: Cpu, label: 'Model', value: product?.model || '�?"' },
     {
       icon: BadgeCheck,
       label: 'Type',
       value: formatList(types, 'Not currently listed'),
     },
+    ...(product?.display ? [{ icon: Monitor, label: 'Display', value: product.display }] : []),
+    ...(product?.displayType ? [{ icon: Monitor, label: 'Display type', value: product.displayType }] : []),
+    ...(product?.camera ? [{ icon: Camera, label: 'Camera', value: product.camera }] : []),
     { icon: HardDrive, label: 'Storage', value: formatList(storages) },
     { icon: Palette, label: 'Colour', value: formatList(colours) },
     { icon: ShieldCheck, label: 'Condition', value: formatList(conditions) },
@@ -391,6 +398,23 @@ function ProductDetailView({ id }) {
                   {shareNotice}
                 </p>
               )}
+
+              {(product.bajajFinanceAvailable || product.deliveryAvailable) && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {product.bajajFinanceAvailable && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+                      <Wallet className="h-3.5 w-3.5" />
+                      Bajaj Finance available
+                    </span>
+                  )}
+                  {product.deliveryAvailable && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
+                      <Truck className="h-3.5 w-3.5" />
+                      Delivery available
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -412,14 +436,8 @@ function ProductDetailView({ id }) {
               )}
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {specs.map((spec) => (
-                <SpecTile key={spec.label} {...spec} />
-              ))}
-            </div>
-
             {branchContacts.length > 0 && (
-              <div className="mt-5 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
+              <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-red-50 text-red-600">
                     <MapPin className="h-4 w-4" />
@@ -464,6 +482,12 @@ function ProductDetailView({ id }) {
                 </div>
               </div>
             )}
+
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {specs.map((spec) => (
+                <SpecTile key={spec.label} {...spec} />
+              ))}
+            </div>
           </div>
 
         </>

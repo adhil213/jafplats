@@ -184,6 +184,11 @@ const emptyForm = {
   slug: '',
   basePrice: '',
   description: '',
+  display: '',
+  displayType: '',
+  camera: '',
+  bajajFinanceAvailable: false,
+  deliveryAvailable: false,
   productActive: true,
   images: [],
   pendingImages: [],
@@ -208,6 +213,11 @@ function productFields(product) {
     slug: product.slug,
     basePrice: String(product.basePricePaise / 100),
     description: product.description || '',
+    display: product.display || '',
+    displayType: product.displayType || '',
+    camera: product.camera || '',
+    bajajFinanceAvailable: Boolean(product.bajajFinanceAvailable),
+    deliveryAvailable: Boolean(product.deliveryAvailable),
     productActive: product.isActive,
   }
 }
@@ -264,6 +274,11 @@ function productDetailsPayload(form) {
     slug: form.slug.trim(),
     basePricePaise: Math.round(Number(form.basePrice || 0) * 100),
     description: form.description.trim(),
+    display: form.display.trim(),
+    displayType: form.displayType.trim(),
+    camera: form.camera.trim(),
+    bajajFinanceAvailable: Boolean(form.bajajFinanceAvailable),
+    deliveryAvailable: Boolean(form.deliveryAvailable),
     isActive: form.productActive,
     images: form.images || [],
   }
@@ -1062,6 +1077,66 @@ export default function Admin() {
                       className={controlClass}
                     />
                   </label>
+
+                  {(form.category || 'phone') === 'phone' && (
+                    <>
+                      <label className={labelClass}>
+                        Display
+                        <input
+                          name="display"
+                          value={form.display}
+                          onChange={handleChange}
+                          placeholder='6.1"'
+                          className={controlClass}
+                        />
+                      </label>
+
+                      <label className={labelClass}>
+                        Display type
+                        <input
+                          name="displayType"
+                          value={form.displayType}
+                          onChange={handleChange}
+                          placeholder="Super Retina XDR OLED"
+                          className={controlClass}
+                        />
+                      </label>
+
+                      <label className={`${labelClass} sm:col-span-2`}>
+                        Camera
+                        <input
+                          name="camera"
+                          value={form.camera}
+                          onChange={handleChange}
+                          placeholder="48MP + 12MP"
+                          className={controlClass}
+                        />
+                      </label>
+                    </>
+                  )}
+
+                  <div className="sm:col-span-2 grid gap-3 sm:grid-cols-2">
+                    <label className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700">
+                      <input
+                        type="checkbox"
+                        name="bajajFinanceAvailable"
+                        checked={form.bajajFinanceAvailable}
+                        onChange={handleChange}
+                        className="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500"
+                      />
+                      Bajaj Finance available
+                    </label>
+                    <label className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700">
+                      <input
+                        type="checkbox"
+                        name="deliveryAvailable"
+                        checked={form.deliveryAvailable}
+                        onChange={handleChange}
+                        className="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500"
+                      />
+                      Delivery available
+                    </label>
+                  </div>
               </div>
 
               <div className="mt-5 border-t border-gray-100 pt-4">
