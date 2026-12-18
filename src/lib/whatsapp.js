@@ -35,6 +35,7 @@ export function buildEnquiryHref(item, branch = null) {
     `Model: ${item.model}`,
     `Product: ${item.name}`,
     item.storage ? `Storage: ${item.storage}` : null,
+    item.ram ? `RAM: ${item.ram}` : null,
     item.colour ? `Colour: ${item.colour}` : null,
     `Condition: ${condition}`,
     item.batteryHealth != null ? `Battery health: ${item.batteryHealth}%` : null,

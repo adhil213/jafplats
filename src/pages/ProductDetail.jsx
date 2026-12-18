@@ -195,6 +195,7 @@ function ProductDetailView({ id }) {
       : null
 
   const storages = uniqueValues(listings.map((listing) => listing.storage))
+  const rams = uniqueValues(listings.map((listing) => listing.ram))
   const colours = uniqueValues(listings.map((listing) => listing.colour))
   const types = uniqueValues(listings.map(listingTypeLabel))
   const conditions = uniqueValues(listings.map(listingConditionLabel))
@@ -231,6 +232,7 @@ function ProductDetailView({ id }) {
     ...(product?.displayType ? [{ icon: Monitor, label: 'Display type', value: product.displayType }] : []),
     ...(product?.camera ? [{ icon: Camera, label: 'Camera', value: product.camera }] : []),
     { icon: HardDrive, label: 'Storage', value: formatList(storages) },
+    ...(rams.length ? [{ icon: Cpu, label: 'RAM', value: formatList(rams) }] : []),
     { icon: Palette, label: 'Colour', value: formatList(colours) },
     { icon: ShieldCheck, label: 'Condition', value: formatList(conditions) },
     { icon: BatteryFull, label: 'Battery health', value: formatPercentRange(batteries) },

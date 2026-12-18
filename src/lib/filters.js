@@ -56,6 +56,7 @@ export function readFilters(searchParams, { routeBrand = null, routeCategory = n
     category: category || routeCategory || '',
     condition,
     storage: (searchParams.get('storage') || '').slice(0, 16),
+    ram: (searchParams.get('ram') || '').slice(0, 16),
     colour: (searchParams.get('colour') || '').slice(0, 32),
     branch: (searchParams.get('branch') || '').toLowerCase().slice(0, 40),
     minPrice: money(searchParams.get('minPrice')),
@@ -76,6 +77,7 @@ export function toApiParams(filters) {
   if (filters.category) params.category = filters.category
   if (filters.condition) params.condition = filters.condition
   if (filters.storage) params.storage = filters.storage
+  if (filters.ram) params.ram = filters.ram
   if (filters.colour) params.colour = filters.colour
   if (filters.branch) params.branch = filters.branch
   if (filters.minPrice !== '') params.minPrice = filters.minPrice

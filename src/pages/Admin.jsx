@@ -73,6 +73,7 @@ const USED_STATUS_TO_FORM_STATUS = {
 }
 
 const STORAGE_OPTIONS = ['16GB', '32GB', '64GB', '128GB', '256GB', '512GB', '1TB', '2TB']
+const RAM_OPTIONS = ['4GB', '6GB', '8GB', '12GB', '16GB', '32GB']
 
 const CONDITION_OPTIONS = ['New', 'Like new', 'Excellent', 'Good', 'Fair', 'Poor']
 
@@ -195,6 +196,7 @@ const emptyForm = {
   pendingImages: [],
   branch: '',
   storage: '',
+  ram: '',
   colour: '',
   quantity: '1',
   isActive: true,
@@ -234,6 +236,7 @@ function listingToForm(listing) {
     pendingImages: [],
     branch: listing.branch?.id || '',
     storage: listing.storage || '',
+    ram: listing.ram || '',
     colour: listing.colour || '',
   }
 
@@ -301,6 +304,7 @@ function listingToPayload(form) {
     return {
       branch: form.branch,
       storage: form.storage.trim(),
+      ram: (form.ram || '').trim(),
       colour: form.colour.trim(),
       condition: (form.condition || 'New').trim(),
       batteryHealth: form.batteryHealth === '' ? 100 : Number(form.batteryHealth),
@@ -338,6 +342,7 @@ function listingSearchText(listing) {
     listing.product.name,
     listing.branch?.name,
     listing.storage,
+    listing.ram,
     listing.colour,
     listing.condition,
     listing.status,
@@ -606,6 +611,7 @@ export default function Admin() {
           ...current,
           category,
           storage: category === 'accessories' ? '' : current.storage,
+          ram: category === 'accessories' ? '' : current.ram || '',
           condition:
             category === 'phone'
               ? current.condition || (current.type === 'new' ? 'New' : '')
@@ -727,7 +733,7 @@ export default function Admin() {
   }
 
   async function handleDelete(listing) {
-    const label = [listing.product.brand, listing.product.model, listing.storage]
+    const label = [listing.product.brand, listing.product.model, listing.storage, listing.ram]
       .filter(Boolean)
       .join(' ')
     const confirmed = window.confirm(`Delete this ${listing.kind} phone listing? ${label}`)
@@ -780,6 +786,11 @@ export default function Admin() {
   const storageOptions = [...STORAGE_OPTIONS]
   if (form.storage && !storageOptions.includes(form.storage)) {
     storageOptions.unshift(form.storage)
+  }
+
+  const ramOptions = [...RAM_OPTIONS]
+  if (form.ram && !ramOptions.includes(form.ram)) {
+    ramOptions.unshift(form.ram)
   }
 
   const conditionOptions = [...CONDITION_OPTIONS]
@@ -1220,23 +1231,42 @@ export default function Admin() {
                 </label>
 
                 {form.category !== 'accessories' && (
-                  <label className={labelClass}>
-                    {(form.category || 'phone') === 'laptop' ? 'RAM / Storage' : 'Storage'}
-                    <select
-                      name="storage"
-                      value={form.storage}
-                      onChange={handleChange}
-                      required={(form.category || 'phone') !== 'accessories'}
-                      className={controlClass}
-                    >
-                      <option value="">Select {(form.category || 'phone') === 'laptop' ? 'RAM / storage' : 'storage'}</option>
-                      {storageOptions.map((storage) => (
-                        <option key={storage} value={storage}>
-                          {storage}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <>
+                    <label className={labelClass}>
+                      Storage
+                      <select
+                        name="storage"
+                        value={form.storage}
+                        onChange={handleChange}
+                        required={(form.category || 'phone') !== 'accessories'}
+                        className={controlClass}
+                      >
+                        <option value="">Select storage</option>
+                        {storageOptions.map((storage) => (
+                          <option key={storage} value={storage}>
+                            {storage}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className={labelClass}>
+                      RAM
+                      <select
+                        name="ram"
+                        value={form.ram}
+                        onChange={handleChange}
+                        className={controlClass}
+                      >
+                        <option value="">Select RAM</option>
+                        {ramOptions.map((ram) => (
+                          <option key={ram} value={ram}>
+                            {ram}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
                 )}
 
                 <label className={labelClass}>
@@ -1515,6 +1545,7 @@ export default function Admin() {
                 <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl bg-gray-50 px-3 py-3 text-xs sm:grid-cols-3">
                   <Detail label="Branch" value={listing.branch?.name} />
                   <Detail label="Storage" value={listing.storage} />
+                  <Detail label="RAM" value={listing.ram} />
                   <Detail label="Colour" value={listing.colour} />
                   <Detail label="Condition" value={listing.condition} />
                   <Detail
