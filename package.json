@@ -8,7 +8,7 @@
     "dev:client": "vite",
     "server": "npm --prefix ../server start",
     "dev:all": "npm run dev",
-    "build": "vite build",
+    "build": "vite build && node ../server/scripts/generate-sitemap.js ./dist/sitemap.xml",
     "lint": "oxlint",
     "test": "npm --prefix ../server test",
     "preview": "vite preview"
