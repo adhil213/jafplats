@@ -19,7 +19,8 @@ export default function AdminLogin() {
   useSeo({
     title: 'Admin sign in | JAF Planet',
     description: 'Sign in to manage JAF Planet phone inventory.',
-    canonicalPath: window.location.pathname,
+    canonicalPath: '/admin/login',
+    noindex: true,
   })
 
   const requestedPath = location.state?.from

@@ -480,6 +480,7 @@ export default function Admin() {
     title: 'Admin Inventory | JAF Planet',
     description: 'Manage JAF Planet new and used phone listings.',
     canonicalPath: window.location.pathname,
+    noindex: true,
   })
 
   async function loadData({ silent = false } = {}) {

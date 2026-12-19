@@ -89,10 +89,39 @@ export default function Catalogue({ routeBrand = null, category = null }) {
   const data = result.data
   const error = loading ? '' : result.error
 
+  const activeFilterCount = [
+    filters.brand && filters.brand !== routeBrand,
+    filters.category && filters.category !== category,
+    filters.condition,
+    filters.storage,
+    filters.colour,
+    filters.branch,
+    filters.minPrice !== '' || filters.maxPrice !== '',
+    filters.q.trim(),
+  ].filter(Boolean).length
+  const hasFilters = activeFilterCount > 0 || filters.page > 1
+  const canonicalPath = window.location.pathname
+  const basePath = 'https://jafplanet.com' + canonicalPath
+  const isCategoryPath = ['/products', '/iphone', '/android', '/laptop', '/accessories'].includes(canonicalPath)
+  const categorySchema =
+    isCategoryPath && !hasFilters
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: `${copy.title} | JAF Planet`,
+          description: copy.description,
+          url: basePath,
+          isPartOf: { '@type': 'WebSite', name: 'JAF Planet', url: 'https://jafplanet.com/' },
+        }
+      : null
+
   useSeo({
-    title: `${copy.title} | JAF Planet`,
+    title: hasFilters ? `${copy.title} | Browse | JAF Planet` : `${copy.title} | JAF Planet`,
     description: copy.description,
-    canonicalPath: `${window.location.pathname}${window.location.search}`,
+    canonicalPath,
+    noindex: hasFilters,
+    jsonLd: categorySchema,
+    jsonLdId: 'catalogue',
   })
 
   function commit(next) {
@@ -124,17 +153,6 @@ export default function Catalogue({ routeBrand = null, category = null }) {
     updateFilters({ page })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-
-  const activeFilterCount = [
-    filters.brand && filters.brand !== routeBrand,
-    filters.category && filters.category !== category,
-    filters.condition,
-    filters.storage,
-    filters.colour,
-    filters.branch,
-    filters.minPrice !== '' || filters.maxPrice !== '',
-    filters.q.trim(),
-  ].filter(Boolean).length
 
   return (
     <section className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-10">

@@ -239,6 +239,48 @@ function ProductDetailView({ id }) {
     { icon: RefreshCw, label: 'Cycle count', value: formatCycleRange(cycles) },
   ]
 
+  const productUrl = `https://jafplanet.com/product/${id}`
+  const productImage = images[0] || 'https://jafplanet.com/logo.png'
+  const productSchema = product
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        description:
+          product.description ||
+          `View ${product.name} availability and pricing at JAF Planet branches.`,
+        image: images.length ? images : [productImage],
+        sku: product.code || product.id,
+        brand: { '@type': 'Brand', name: product.brand || 'JAF Planet' },
+        url: productUrl,
+        ...(lowestPrice != null
+          ? {
+              offers: {
+                '@type': 'AggregateOffer',
+                priceCurrency: 'INR',
+                lowPrice: (sellingPrice / 100).toFixed(2),
+                ...(prices.length > 1
+                  ? {
+                      highPrice: (
+                        Math.max(...prices.map((p) => discountedPricePaise(p, product.discount))) /
+                        100
+                      ).toFixed(2),
+                    }
+                  : {}),
+                offerCount: String(prices.length),
+                availability:
+                  productStatus === 'available'
+                    ? 'https://schema.org/InStock'
+                    : productStatus === 'reserved'
+                      ? 'https://schema.org/LimitedAvailability'
+                      : 'https://schema.org/OutOfStock',
+                url: productUrl,
+              },
+            }
+          : {}),
+      }
+    : null
+
   useSeo({
     title: product ? `${product.name} | JAF Planet` : 'Product | JAF Planet',
     description:
@@ -246,7 +288,12 @@ function ProductDetailView({ id }) {
       (product
         ? `View ${product.name} availability and pricing at JAF Planet branches.`
         : 'View product details and branch availability at JAF Planet.'),
-    canonicalPath: window.location.pathname,
+    canonicalPath: `/product/${id}`,
+    image: productImage,
+    type: 'product',
+    noindex: notFound,
+    jsonLd: productSchema,
+    jsonLdId: 'product',
   })
 
   return (

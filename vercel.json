@@ -6,6 +6,10 @@
       "destination": "https://jafplantsserver.onrender.com/:path*"
     },
     {
+      "source": "/sitemap.xml",
+      "destination": "https://jafplantsserver.onrender.com/sitemap.xml"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

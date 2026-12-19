@@ -1,0 +1,14 @@
+{
+  "name": "JAF Planet",
+  "short_name": "JAF Planet",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#dc2626",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "type": "image/png"
+    }
+  ]
+}

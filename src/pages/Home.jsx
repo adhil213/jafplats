@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ImageIcon } from 'lucide-react'
 import { getCatalogue, getFeaturedProducts } from '../api/catalogue'
 import ProductCard from '../components/catalogue/ProductCard'
+import { useSeo } from '../lib/useSeo'
 
 const SLIDES = [
   {
@@ -72,6 +73,36 @@ export default function Home() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [activeSlide, setActiveSlide] = useState(0)
+
+  useSeo({
+    title: 'JAF Planet | iPhones & Apple Accessories in Calicut',
+    description:
+      'Explore the latest iPhones, Apple accessories and used iPhones at JAF Planet, Calicut. Browse our collection and contact us on WhatsApp for enquiries.',
+    canonicalPath: '/',
+    image: '/logo.png',
+    jsonLdId: 'home',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'JAF Planet',
+        url: 'https://jafplanet.com/',
+        logo: 'https://jafplanet.com/logo.png',
+        description:
+          'JAF Planet in Calicut, Kerala offers iPhones, Apple accessories and used phones with WhatsApp enquiry support.',
+        areaServed: {
+          '@type': 'City',
+          name: 'Calicut',
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'JAF Planet',
+        url: 'https://jafplanet.com/',
+      },
+    ],
+  })
 
   useEffect(() => {
     const timer = window.setInterval(() => {
