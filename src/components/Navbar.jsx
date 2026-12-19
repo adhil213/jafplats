@@ -12,6 +12,8 @@ const publicLinks = [
   { label: 'Android', to: '/android' },
   { label: 'Laptop', to: '/laptop' },
   { label: 'Accessories', to: '/accessories' },
+  { label: 'About', to: '/about' },
+  { label: 'Contact', to: '/contact' },
 ]
 
 const adminLink = { label: 'Admin', to: '/admin' }

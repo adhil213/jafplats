@@ -6,9 +6,11 @@ import { AdminAuthProvider } from './lib/adminAuth'
 import { useAdminAuth } from './lib/adminAuthContext'
 import Home from './pages/Home'
 
+const About = lazy(() => import('./pages/About'))
 const Admin = lazy(() => import('./pages/Admin'))
 const AdminLogin = lazy(() => import('./pages/AdminLogin'))
 const Catalogue = lazy(() => import('./pages/Catalogue'))
+const Contact = lazy(() => import('./pages/Contact'))
 const ProductDetail = lazy(() => import('./pages/ProductDetail'))
 
 class ErrorBoundary extends Component {
@@ -98,6 +100,8 @@ function App() {
                   <Route path="/android" element={<Catalogue category="android" />} />
                   <Route path="/laptop" element={<Catalogue category="laptop" />} />
                   <Route path="/accessories" element={<Catalogue category="accessories" />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/contact" element={<Contact />} />
                   <Route path="/product/:id" element={<ProductDetail />} />
                   <Route path="/admin/login" element={<AdminLogin />} />
                   <Route element={<AdminGate />}>

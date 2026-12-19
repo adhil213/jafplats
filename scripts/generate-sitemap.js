@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 
 const DEFAULT_SITE_URL = 'https://jafplanet.com'
-const PUBLIC_PATHS = ['/', '/products', '/iphone', '/android', '/laptop', '/accessories']
+const PUBLIC_PATHS = ['/', '/products', '/iphone', '/samsung', '/oneplus', '/android', '/laptop', '/accessories', '/about', '/contact']
 const DEFAULT_API_BASE = 'https://jafplantsserver.onrender.com'
 
 function escapeXml(value) {

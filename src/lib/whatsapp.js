@@ -50,3 +50,13 @@ export function buildEnquiryHref(item, branch = null) {
     lines.join('\n')
   )}`
 }
+
+
+export function buildGeneralWhatsAppHref(number, branchName) {
+  const lines = [
+    'Hi JAF Planet, I would like to enquire about product availability.',
+    branchName ? `Branch: ${branchName}` : null,
+    'Please share the details.',
+  ].filter(Boolean)
+  return `https://wa.me/${toWhatsAppNumber(number)}?text=${encodeURIComponent(lines.join('\n'))}`
+}

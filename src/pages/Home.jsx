@@ -160,6 +160,11 @@ export default function Home() {
               className={`absolute inset-0 -z-20 h-full w-full object-cover object-right transition-opacity duration-700 ease-in-out sm:object-center ${
                 index === activeSlide ? 'opacity-100' : 'opacity-0'
               }`}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              decoding="async"
+              width={1600}
+              height={900}
             />
           ))}
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/35 to-transparent sm:bg-gradient-to-b sm:from-black/45 sm:via-black/20 sm:to-black/80" />

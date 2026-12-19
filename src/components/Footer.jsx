@@ -12,9 +12,10 @@ const shopLinks = [
 ]
 
 const supportLinks = [
+  { label: 'About us', to: '/about' },
+  { label: 'Contact us', to: '/contact' },
   { label: 'Brand New phones', to: '/products?condition=new' },
   { label: 'Pre Owned phones', to: '/products?condition=used' },
-  { label: 'Lowest price first', to: '/products?sort=price_asc' },
 ]
 
 const CURRENT_YEAR = new Date().getFullYear()
